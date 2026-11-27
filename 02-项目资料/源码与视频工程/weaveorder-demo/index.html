@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>织序 WeaveOrder · 技术演示</title>
+<style>
+  html, body { margin: 0; background: #FAFAF6; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// 织序 WeaveOrder · 产品演示短片 —— 画面只由 t 决定；全部数字来自真实评测产物（见 brief.md facts）。
+import { DUR, SHOTS, CUES, b } from './timeline.js';
+import { seg, lerp, clamp, ease, snap, glide, spring, springTo, stagger, pulse, shake, stageSize, setupCanvas, camera, loadFonts, loadImage, rgba, mix, win } from './motion.js';
+
+const { W, H } = stageSize();
+const canvas = document.getElementById('c');
+const ctx = setupCanvas(canvas, W, H);
+const U = Math.min(W, H) / 1080;
+
+const C = {
+  paper: '#FAFAF6', ink: '#111827', muted: '#5B6B82', line: '#DFE6EF',
+  mint: '#0F766E', mint2: '#14B8A6', red: '#B91C1C', amber: '#B45309',
+  soft: '#F1F6F4', card: '#FFFFFF',
+};
+const SERIF = s => `600 ${s}px "Songti SC", "STSong", "SimSun", serif`;
+const SANS = (s, w = 400) => `${w} ${s}px "PingFang SC", "Hiragino Sans GB", sans-serif`;
+const MONO = (s, w = 500) => `${w} ${s}px "Menlo", "SF Mono", monospace`;
+
+const shot = id => SHOTS.find(s => s.id === id);
+
+// 关键：初始为 false（而非 undefined），渲染管线会等 READY===true 才开始拍帧
+window.READY = false;
+
+// ---- assets（全部加载完成后才 READY）----
+const IMGS = {};
+const ASSETS = [
+  ['hero', 'assets/hero.png'],
+  ['live', 'assets/live-console.png'],
+  ['report', 'assets/report.png'],
+  ['dag', 'assets/dag.png'],
+];
+const GOAL = '帮我安排 10月28日 上海到深圳的客户拜访，10-30 返回，预算 3000 元，偏好早班机';
+
+window.DUR = DUR;
+window.render = t => {
+  drawScene(t);
+};
+
+function shotAt(t) {
+  for (const s of SHOTS) if (t >= s.t0 && t < s.t1) return s;
+  return SHOTS[SHOTS.length - 1];
+}
+
+function drawScene(t) {
+  // 帧状态归一化：上一帧末尾的 footer 会留下 textAlign='right' 等状态，必须先复位
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1;
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+  weaveTexture(t);
+  const s = shotAt(t);
+  const fn = {
+    hook: sceneHook, problem: sceneProblem, intro: sceneIntro, run: sceneRun,
+    approval: sceneApproval, report: sceneReport, ablation: sceneAblation,
+    analysis: sceneAnalysis, ecosystem: sceneEcosystem, endcard: sceneEnd,
+  }[s.id];
+  fn(t, s);
+  // 全局：顶部进度细线 + 底部落款
+  const prog = clamp(t / DUR);
+  ctx.fillStyle = rgba(C.mint2, 0.9);
+  ctx.fillRect(0, 0, W * prog, 3 * U);
+  ctx.fillStyle = rgba(C.muted, 0.75);
+  ctx.font = MONO(17 * U);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('织序 WeaveOrder · 技术演示', 40 * U, H - 26 * U);
+  ctx.textAlign = 'right';
+  ctx.fillText('书生 Intern-S2 · TokenPlan', W - 40 * U, H - 26 * U);
+}
+
+// 织线网格纹理：持续缓慢流动，让段落间的停留也有呼吸
+function weaveTexture(t) {
+  const step = 64 * U;
+  ctx.save();
+  ctx.strokeStyle = rgba(C.mint, 0.07 + 0.02 * Math.sin(t * 0.9));
+  ctx.lineWidth = 1;
+  const drift = (t * 16 * U) % step;
+  for (let x = -step + drift; x < W + step; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = -step + drift * 0.6; y < H + step; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+}
+
+// 通用：截图卡片（圆角 + 边框 + 投影 + Ken Burns）
+function shotCard(img, x, y, w, h, k = 1, panx = 0) {
+  if (!img) { // 素材未就绪：画占位，绝不让 render(t) 抛错
+    ctx.fillStyle = C.soft; ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    roundRect(x, y, w, h, 14 * U); ctx.fill(); ctx.stroke();
+    return;
+  }
+  const r = 14 * U;
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,23,42,0.18)'; ctx.shadowBlur = 30 * U; ctx.shadowOffsetY = 10 * U;
+  ctx.fillStyle = C.card;
+  roundRect(x, y, w, h, r); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  roundRect(x, y, w, h, r); ctx.clip();
+  const iw = img.width, ih = img.height;
+  const sc = Math.max(w / iw, h / ih) * k;
+  const dw = iw * sc, dh = ih * sc;
+  ctx.drawImage(img, x + (w - dw) / 2 - panx * (dw - w) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore();
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+  roundRect(x, y, w, h, r); ctx.stroke();
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function easeOut(k) { return ease.outCubic(clamp(k)); }
+function appear(t, t0, dur = 0.5) { return spring(t - t0, { freq: 2.6, damp: 0.72 }); }
+
+// ============================== S1 Hook ==============================
+function sceneHook(t, s) {
+  const cx = 120 * U;
+  const typeDur = 5.2, t0 = 0.5;
+  const n = Math.floor(clamp((t - t0) / typeDur) * GOAL.length);
+  const shown = GOAL.slice(0, n);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.ink;
+  ctx.font = SERIF(58 * U);
+  const lh = 92 * U;
+  wrapText(shown, cx, 250 * U, W - 240 * U, lh);
+  // 高亮关键词（下划线扫过）
+  const kws = [['上海到深圳', 5.8], ['预算 3000 元', 6.4], ['早班机', 7.0]];
+  ctx.font = SERIF(58 * U);
+  for (const [kw, tt] of kws) {
+    const k = easeOut(seg(t, tt, tt + 0.5));
+    if (k <= 0) continue;
+    const pos = locate(shown, kw, cx, 250 * U, W - 240 * U, lh);
+    if (!pos) continue;
+    ctx.fillStyle = rgba(C.mint2, 0.85);
+    ctx.fillRect(pos.x, pos.y + 16 * U, pos.w * k, 6 * U);
+  }
+  // 织线：抽出并织成 mini DAG
+  const tk = seg(t, 7.6, 8.4);
+  if (tk > 0) {
+    const nodes = ['查政策', '航班 ×2', '酒店', '算费用', '行程+审批'];
+    const nw = nodes.length, gap = (W - 240 * U) / (nw - 1);
+    const y0 = 600 * U, y1 = 740 * U;
+    for (let i = 0; i < nw; i++) {
+      const x = cx + i * gap;
+      const g = easeOut(clamp(tk * nw - i));
+      ctx.strokeStyle = rgba(C.mint2, 0.8);
+      ctx.lineWidth = 2.5 * U;
+      ctx.beginPath();
+      ctx.moveTo(x, y0);
+      ctx.quadraticCurveTo(x, y0 + (y1 - y0) * 0.6 * g, x, y0 + (y1 - y0) * g);
+      ctx.stroke();
+      if (g > 0.95) {
+        const p = appear(t, 7.6 + 0.8 + i * 0.08);
+        ctx.globalAlpha = p;
+        ctx.fillStyle = C.card; ctx.strokeStyle = rgba(C.mint, 0.7); ctx.lineWidth = 1.6;
+        roundRect(x - 78 * U, y1, 156 * U, 62 * U, 12 * U); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = C.ink; ctx.font = SANS(26 * U, 500); ctx.textAlign = 'center';
+        ctx.fillText(nodes[i], x, y1 + 40 * U);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (tk >= 1) {
+      ctx.fillStyle = C.mint; ctx.font = MONO(22 * U); ctx.textAlign = 'left';
+      ctx.fillText('DAG · 同层并行 · 依赖可校验', cx, y1 + 120 * U);
+    }
+  }
+}
+
+// ============================== S2 问题 ==============================
+function sceneProblem(t, s) {
+  const k = easeOut(seg(t, s.t0 + 0.2, s.t0 + 0.8));
+  ctx.save();
+  ctx.translate((1 - k) * -80 * U, 0);
+  ctx.textAlign = 'left'; ctx.fillStyle = C.ink;
+  ctx.font = SERIF(84 * U);
+  ctx.fillText('一句建议', 120 * U, 300 * U);
+  ctx.fillStyle = C.muted; ctx.fillText('≠', 555 * U, 300 * U);
+  ctx.fillStyle = C.mint; ctx.fillText('一次交付', 680 * U, 300 * U);
+  ctx.restore();
+  ctx.fillStyle = C.muted; ctx.font = SANS(30 * U);
+  ctx.fillText('普通聊天机器人能给出建议；把事情真正办成，要过六道关卡。', 120 * U, 372 * U);
+  const cards = [
+    ['01', '查政策', '舱位/酒店标准、审批阈值'], ['02', '比价格', '多轮检索、组合择优'],
+    ['03', '算预算', '明细公式计算，禁止心算'], ['04', '核合规', '政策条款编号逐条核对'],
+    ['05', '恢复失败', '空结果/超预算→修复或重规划'], ['06', '人工审批', '高风险动作执行前暂停'],
+  ];
+  const cw = 540 * U, ch = 150 * U, gx = 40 * U, gy = 36 * U, x0 = 120 * U, y0 = 440 * U;
+  cards.forEach((c, i) => {
+    const tt = b(18) + i * b(2);
+    const p = appear(t, tt);
+    if (p <= 0.01) return;
+    const col = i % 3, row = (i / 3) | 0;
+    const x = x0 + col * (cw + gx), y = y0 + row * (ch + gy);
+    ctx.save(); ctx.globalAlpha = p;
+    ctx.translate(0, (1 - p) * 26 * U);
+    ctx.fillStyle = C.card; ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    roundRect(x, y, cw, ch, 14 * U); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.mint; ctx.font = MONO(24 * U); ctx.textAlign = 'left';
+    ctx.fillText(c[0], x + 28 * U, y + 46 * U);
+    ctx.fillStyle = C.ink; ctx.font = SANS(34 * U, 600);
+    ctx.fillText(c[1], x + 28 * U, y + 94 * U);
+    ctx.fillStyle = C.muted; ctx.font = SANS(22 * U);
+    ctx.fillText(c[2], x + 28 * U, y + 128 * U);
+    ctx.restore();
+  });
+}
+
+// ============================== S3 定位 ==============================
+function sceneIntro(t, s) {
+  ctx.textAlign = 'left';
+  const k = easeOut(seg(t, s.t0 + 0.2, s.t0 + 0.9));
+  ctx.save(); ctx.translate((1 - k) * -60 * U, 0);
+  ctx.fillStyle = C.ink; ctx.font = SERIF(120 * U);
+  ctx.fillText('织', 120 * U, 320 * U);
+  const w1 = ctx.measureText('织').width;
+  ctx.fillStyle = C.mint; ctx.fillText('序', 120 * U + w1, 320 * U);
+  const w2 = ctx.measureText('序').width;
+  ctx.fillStyle = C.ink; ctx.font = SANS(52 * U, 300);
+  ctx.fillText('WeaveOrder', 120 * U + w1 + w2 + 28 * U, 318 * U);
+  ctx.restore();
+  ctx.fillStyle = C.muted; ctx.font = SANS(30 * U);
+  ctx.fillText('模型负责理解与选择，引擎负责依赖、状态、校验、恢复与审计。', 120 * U, 390 * U);
+  const roles = ['Intake', 'Planner', 'Critic', 'Executor', 'Verifier', 'Narrator', 'Memory'];
+  const rw = 190 * U, rh = 84 * U, gap = 22 * U, x0 = 120 * U, y0 = 500 * U;
+  const totalW = roles.length * rw + (roles.length - 1) * gap;
+  const scale = Math.min(1, (W - 240 * U) / totalW);
+  roles.forEach((r, i) => {
+    const tt = s.t0 + 0.9 + i * 0.28;
+    const p = appear(t, tt);
+    if (p <= 0.01) return;
+    const x = x0 + i * (rw + gap) * scale;
+    ctx.save(); ctx.globalAlpha = p; ctx.translate(0, (1 - p) * 20 * U);
+    ctx.fillStyle = i === 3 ? rgba(C.mint2, 0.18) : C.card;
+    ctx.strokeStyle = i === 3 ? C.mint2 : C.line; ctx.lineWidth = 1.6;
+    roundRect(x, y0, rw * scale, rh * scale, 12 * U); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.font = SANS(26 * U * scale + 4 * U, 500); ctx.textAlign = 'center';
+    ctx.fillText(r, x + rw * scale / 2, y0 + rh * scale / 2 + 9 * U * scale);
+    ctx.restore();
+    if (i > 0) {
+      ctx.strokeStyle = rgba(C.mint, 0.5); ctx.lineWidth = 2;
+      const lx0 = x - gap * scale + 2, lx1 = x - 2, ly = y0 + rh * scale / 2;
+      const lp = easeOut(seg(t, tt - 0.14, tt));
+      ctx.beginPath(); ctx.moveTo(lx0, ly); ctx.lineTo(lerp(lx0, lx1, lp), ly); ctx.stroke();
+    }
+  });
+  const loop = easeOut(seg(t, s.t0 + 3.0, s.t0 + 3.8));
+  if (loop > 0) {
+    ctx.strokeStyle = rgba(C.amber, 0.9); ctx.lineWidth = 2.5; ctx.setLineDash([9 * U, 7 * U]);
+    ctx.beginPath();
+    const ex = x0 + 3.5 * (rw + gap) * scale, ey = y0 + rh * scale;
+    ctx.moveTo(ex, ey + 6 * U);
+    ctx.quadraticCurveTo(ex, ey + 90 * U * loop, x0 + 1.2 * (rw + gap) * scale, ey + 90 * U * loop);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.amber; ctx.font = SANS(24 * U, 500); ctx.textAlign = 'left';
+    ctx.fillText('失败 → Replanner 只改未完成子图', x0 + 1.2 * (rw + gap) * scale + 12 * U, ey + 96 * U * loop + 30 * U * (1 - loop) + 4 * U);
+  }
+}
+
+// ============================== S4 真实运行 ==============================
+function sceneRun(t, s) {
+  ctx.fillStyle = C.ink; ctx.font = SERIF(52 * U); ctx.textAlign = 'left';
+  ctx.fillText('一次真实的编排：Intern-S2 · TokenPlan', 120 * U, 170 * U);
+  ctx.fillStyle = C.muted; ctx.font = MONO(24 * U);
+  ctx.fillText('run 20261018-092343 · 46.1s · 7,143 tokens · 0 重规划', 120 * U, 216 * U);
+  const cardX = 120 * U, cardY = 260 * U, cardW = 1150 * U, cardH = 660 * U;
+  const kb = 1 + 0.05 * easeOut(seg(t, s.t0, s.t1));
+  shotCard(IMGS.live, cardX, cardY, cardW, cardH, kb, easeOut(seg(t, s.t0 + 2, s.t1)));
+  const dx = cardX + cardW + 50 * U;
+  const stages = [['解析', '1.1s'], ['规划', '27.6s'], ['审查', '1.5s'], ['执行', '2.0s'], ['验收', '0.8s']];
+  const maxv = 27.6;
+  ctx.fillStyle = C.ink; ctx.font = SANS(26 * U, 600);
+  ctx.fillText('阶段耗时（秒）', dx, cardY + 40 * U);
+  stages.forEach(([name, v], i) => {
+    const tt = b(50) + i * b(3);
+    const p = easeOut(seg(t, tt, tt + 0.6));
+    if (p <= 0) return;
+    const y = cardY + 90 * U + i * 64 * U;
+    const bw = 30 + (parseFloat(v) / maxv) * 150;
+    ctx.fillStyle = rgba(C.mint2, 0.25);
+    ctx.fillRect(dx, y, 180 * U * p, 30 * U);
+    ctx.fillStyle = C.mint;
+    ctx.fillRect(dx, y, bw * U * p, 30 * U);
+    ctx.fillStyle = C.ink; ctx.font = SANS(22 * U, 500); ctx.textAlign = 'left';
+    ctx.fillText(name, dx + 190 * U * p + bw * U * p + 12 * U, y + 23 * U);
+    ctx.fillStyle = C.muted; ctx.font = MONO(20 * U);
+    ctx.fillText(v, dx + 190 * U * p + bw * U * p + 78 * U, y + 23 * U);
+  });
+  const done = easeOut(seg(t, b(66), b(66) + 0.7));
+  if (done > 0) {
+    ctx.save(); ctx.globalAlpha = done;
+    ctx.fillStyle = C.mint; ctx.font = MONO(64 * U, 700);
+    ctx.fillText('7/7', dx, cardY + 500 * U);
+    ctx.fillStyle = C.ink; ctx.font = SANS(24 * U, 500);
+    ctx.fillText('步骤全部成功 · 同层并行', dx + 150 * U, cardY + 492 * U);
+    ctx.fillStyle = C.ink; ctx.font = MONO(46 * U, 700);
+    ctx.fillText('¥2,960', dx, cardY + 580 * U);
+    ctx.fillStyle = C.muted; ctx.font = MONO(26 * U);
+    ctx.fillText('/ ¥3,000 预算内', dx + 200 * U, cardY + 580 * U);
+    ctx.restore();
+  }
+  ctx.fillStyle = C.muted; ctx.font = SANS(24 * U);
+  ctx.fillText('9 个类型化工具 · 并行 DAG · 确定性校验', cardX, cardY + cardH + 46 * U);
+}
+
+// ============================== S5 审批 ==============================
+function sceneApproval(t, s) {
+  ctx.fillStyle = C.ink; ctx.font = SERIF(52 * U); ctx.textAlign = 'left';
+  ctx.fillText('高风险动作：引擎级暂停', 120 * U, 190 * U);
+  ctx.fillStyle = C.muted; ctx.font = SANS(28 * U);
+  ctx.fillText('risk ≥ 2 的动作在执行前暂停——可控性是闸门，不是事后日志。', 120 * U, 244 * U);
+  const p = appear(t, s.t0 + 0.5);
+  const cw = 900 * U, ch = 430 * U, x = (W - cw) / 2, y = 320 * U + (1 - p) * 40 * U;
+  ctx.save(); ctx.globalAlpha = p;
+  ctx.shadowColor = 'rgba(15,23,42,0.2)'; ctx.shadowBlur = 40 * U; ctx.shadowOffsetY = 14 * U;
+  ctx.fillStyle = C.card; roundRect(x, y, cw, ch, 18 * U); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = rgba(C.amber, 0.8); ctx.lineWidth = 2; roundRect(x, y, cw, ch, 18 * U); ctx.stroke();
+  ctx.fillStyle = C.amber; ctx.font = MONO(24 * U, 700); ctx.textAlign = 'left';
+  ctx.fillText('需要人工确认 · risk ●●● 高', x + 40 * U, y + 56 * U);
+  ctx.fillStyle = C.ink; ctx.font = SANS(40 * U, 600);
+  ctx.fillText('提交预订：上海—深圳 往返 + 2 晚住宿', x + 40 * U, y + 130 * U);
+  const rows = [['金额', '¥2,960 / 预算 ¥3,000'], ['政策依据', 'FLT-01 经济舱 · HTL-02 深圳 ≤¥550/晚'], ['链路', '5 次工具调用 · 全部校验通过']];
+  rows.forEach(([k, v], i) => {
+    ctx.fillStyle = C.muted; ctx.font = SANS(24 * U);
+    ctx.fillText(k, x + 40 * U, y + 190 * U + i * 52 * U);
+    ctx.fillStyle = C.ink; ctx.font = MONO(26 * U);
+    ctx.fillText(v, x + 200 * U, y + 190 * U + i * 52 * U);
+  });
+  ctx.fillStyle = rgba(C.mint, 0.12); ctx.strokeStyle = C.mint; ctx.lineWidth = 2;
+  roundRect(x + 40 * U, y + ch - 90 * U, 180 * U, 56 * U, 12 * U); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.mint; ctx.font = SANS(26 * U, 600); ctx.textAlign = 'center';
+  ctx.fillText('批 准', x + 130 * U, y + ch - 52 * U);
+  ctx.fillStyle = rgba(C.ink, 0.05); ctx.strokeStyle = rgba(C.ink, 0.35);
+  roundRect(x + 250 * U, y + ch - 90 * U, 180 * U, 56 * U, 12 * U); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.muted; ctx.fillText('拒 绝', x + 340 * U, y + ch - 52 * U);
+  const ap = appear(t, s.t0 + 3.4);
+  if (ap > 0.01) {
+    ctx.save();
+    ctx.translate(x + cw - 200 * U, y + ch - 130 * U);
+    ctx.rotate(-0.12); ctx.scale(ap, ap);
+    ctx.strokeStyle = C.mint; ctx.lineWidth = 4;
+    roundRect(-150 * U, -40 * U, 300 * U, 80 * U, 12 * U); ctx.stroke();
+    ctx.fillStyle = C.mint; ctx.font = SANS(34 * U, 700); ctx.textAlign = 'center';
+    ctx.fillText('已批准 · 写入 Trace', 0, 12 * U);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ============================== S6 报告 ==============================
+function sceneReport(t, s) {
+  ctx.fillStyle = C.ink; ctx.font = SERIF(52 * U); ctx.textAlign = 'left';
+  ctx.fillText('交付报告：每个数字都能回查', 120 * U, 170 * U);
+  ctx.fillStyle = C.muted; ctx.font = SANS(28 * U);
+  ctx.fillText('结论 → 工具调用 → 参数 → 返回值，全链路写在 trace.jsonl 里。', 120 * U, 224 * U);
+  shotCard(IMGS.report, 120 * U, 268 * U, 1150 * U, 650 * U, 1 + 0.04 * easeOut(seg(t, s.t0, s.t1)), easeOut(seg(t, s.t0 + 2, s.t1)));
+  const dx = 120 * U + 1150 * U + 50 * U;
+  const items = [['合规评分', '100', '/100'], ['验收评分', '95', '/100'], ['费用核对', '¥2,960', '≤¥3,000']];
+  items.forEach(([k, big, small], i) => {
+    const p = appear(t, s.t0 + 0.6 + i * 0.45);
+    if (p <= 0.01) return;
+    const y = 330 * U + i * 190 * U;
+    ctx.save(); ctx.globalAlpha = p; ctx.translate(0, (1 - p) * 18 * U);
+    ctx.fillStyle = C.card; ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    roundRect(dx, y, 560 * U, 150 * U, 14 * U); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.font = SANS(24 * U); ctx.textAlign = 'left';
+    ctx.fillText(k, dx + 30 * U, y + 48 * U);
+    ctx.fillStyle = C.mint; ctx.font = MONO(56 * U, 700);
+    ctx.fillText(big, dx + 30 * U, y + 116 * U);
+    ctx.fillStyle = C.muted; ctx.font = MONO(26 * U);
+    ctx.fillText(small, dx + 30 * U + ctx.measureText(big).width + 220 * U, y + 116 * U);
+    ctx.restore();
+  });
+  ctx.fillStyle = C.muted; ctx.font = SANS(24 * U);
+  ctx.fillText('怀疑价格是编的？直接查 Trace。', dx, 330 * U + 3 * 190 * U + 40 * U);
+}
+
+// ============================== S7 消融 ==============================
+function sceneAblation(t, s) {
+  ctx.fillStyle = C.ink; ctx.font = SERIF(60 * U); ctx.textAlign = 'left';
+  ctx.fillText('拆掉校验层，会怎样？', 120 * U, 200 * U);
+  ctx.fillStyle = C.muted; ctx.font = SANS(28 * U);
+  ctx.fillText('同一任务集 · 同一判定口径 · 只切一个开关（RunOptions.verify）', 120 * U, 252 * U);
+  const tiles = ['T01', 'T02', 'T05', 'T08', 'T01-inject'];
+  const tw = 190 * U, th = 150 * U, gap = 30 * U, x0 = 120 * U, y0 = 330 * U;
+  ctx.fillStyle = C.mint; ctx.font = SANS(30 * U, 600);
+  ctx.fillText('完整织序（ours）', x0, y0 - 24 * U);
+  ctx.fillStyle = C.muted; ctx.font = MONO(26 * U);
+  ctx.fillText('5/5', x0 + 300 * U, y0 - 24 * U);
+  tiles.forEach((id, i) => {
+    const p = appear(t, s.t0 + 0.6 + i * 0.14);
+    const x = x0 + i * (tw + gap);
+    ctx.save(); ctx.globalAlpha = p;
+    ctx.fillStyle = '#ECFDF8'; ctx.strokeStyle = '#5EEAD4'; ctx.lineWidth = 2;
+    roundRect(x, y0, tw, th, 14 * U); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.mint; ctx.font = SANS(44 * U, 700); ctx.textAlign = 'center';
+    ctx.fillText('✓', x + tw / 2, y0 + 70 * U);
+    ctx.fillStyle = C.muted; ctx.font = MONO(20 * U);
+    ctx.fillText(id, x + tw / 2, y0 + 118 * U);
+    ctx.restore();
+  });
+  const crash = seg(t, b(108), b(108) + 0.9);
+  if (crash > 0) {
+    const sh = crash < 1 ? shake(t, b(108), 10 * U, 0.5) : [0, 0, 0];
+    ctx.save(); ctx.translate(sh[0], sh[1]);
+    const y1 = y0 + th + 100 * U;
+    ctx.fillStyle = C.red; ctx.font = SANS(30 * U, 600); ctx.textAlign = 'left';
+    ctx.fillText('w/o Verifier（消融）', x0, y1 - 24 * U);
+    ctx.font = MONO(26 * U);
+    ctx.fillText('1/5', x0 + 300 * U, y1 - 24 * U);
+    tiles.forEach((id, i) => {
+      const p = easeOut(clamp(crash * tiles.length - i));
+      if (p <= 0) return;
+      const x = x0 + i * (tw + gap);
+      const bad = i > 0;
+      ctx.save(); ctx.globalAlpha = p;
+      ctx.translate(0, (1 - p) * (bad ? 18 * U : 0));
+      ctx.fillStyle = bad ? '#FEF2F2' : '#ECFDF8';
+      ctx.strokeStyle = bad ? '#FECACA' : '#5EEAD4';
+      roundRect(x, y1, tw, th, 14 * U); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = bad ? C.red : C.mint; ctx.font = SANS(44 * U, 700); ctx.textAlign = 'center';
+      ctx.fillText(bad ? '✕' : '✓', x + tw / 2, y1 + 70 * U);
+      ctx.fillStyle = C.muted; ctx.font = MONO(20 * U);
+      ctx.fillText(id, x + tw / 2, y1 + 118 * U);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+  const ck = seg(t, b(112), b(113));
+  if (ck > 0) {
+    ctx.save(); ctx.globalAlpha = ck;
+    ctx.fillStyle = C.ink; ctx.font = SERIF(48 * U); ctx.textAlign = 'left';
+    ctx.fillText('校验层是唯一崩塌点。', 120 * U, 860 * U);
+    ctx.fillStyle = C.muted; ctx.font = SANS(26 * U);
+    ctx.fillText('live 复测（Intern-S2 × 12 次真实运行）：ours 3/3 vs w/o-verifier 1/3 —— 省下的校验时间，换来不可交付的结果。', 120 * U, 914 * U);
+    ctx.restore();
+  }
+}
+
+// ============================== S8 分析场景 ==============================
+function sceneAnalysis(t, s) {
+  ctx.fillStyle = C.ink; ctx.font = SERIF(56 * U); ctx.textAlign = 'left';
+  ctx.fillText('第二场景 · 经营分析', 120 * U, 180 * U);
+  ctx.fillStyle = C.muted; ctx.font = SANS(28 * U);
+  ctx.fillText('同一引擎，只换工具集：file_read → sql_query（sqlite3）→ report_render', 120 * U, 234 * U);
+  const nums = [['-58.4%', '华东 · 数码 9 月环比'], ['-22.3%', '华东 · 整体环比'], ['-8.7%', '全国 · 整体环比']];
+  nums.forEach(([v, label], i) => {
+    const tt = b(134) + i * b(2);
+    const p = easeOut(seg(t, tt, tt + 0.8));
+    if (p <= 0) return;
+    const x = 120 * U + i * 580 * U;
+    ctx.save(); ctx.globalAlpha = Math.min(1, p * 1.4);
+    ctx.fillStyle = C.ink; ctx.font = MONO(110 * U, 700); ctx.textAlign = 'left';
+    const cur = v.slice(0, Math.max(1, Math.ceil(v.length * p)));
+    ctx.fillText(cur, x, 430 * U);
+    ctx.fillStyle = C.muted; ctx.font = SANS(26 * U);
+    ctx.fillText(label, x, 486 * U);
+    ctx.restore();
+  });
+  ctx.fillStyle = C.muted; ctx.font = MONO(24 * U); ctx.textAlign = 'left';
+  ctx.fillText('数据：data/sales_2026Q3.csv · 48 行 · 华东数码缺货骤降为主要驱动', 120 * U, 560 * U);
+  const panelY = 620 * U;
+  const panels = [
+    ['校验开（A05）', '-29.2% ≠ 重算 -58.4%', '已拦截，不会发布', C.mint, '#ECFDF8'],
+    ['校验关（A06）', '-29.2% 直接发布', '错误数字进入交付报告', C.red, '#FEF2F2'],
+  ];
+  panels.forEach(([title, mid, tail, col, bg], i) => {
+    const p = appear(t, b(142) + i * b(3));
+    if (p <= 0.01) return;
+    const x = 120 * U + i * (850 * U + 40 * U);
+    ctx.save(); ctx.globalAlpha = p; ctx.translate(0, (1 - p) * 20 * U);
+    ctx.fillStyle = bg; ctx.strokeStyle = col; ctx.lineWidth = 2;
+    roundRect(x, panelY, 850 * U, 170 * U, 16 * U); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = SANS(28 * U, 700); ctx.textAlign = 'left';
+    ctx.fillText(title, x + 34 * U, panelY + 52 * U);
+    ctx.fillStyle = C.ink; ctx.font = MONO(32 * U, 700);
+    ctx.fillText(mid, x + 34 * U, panelY + 104 * U);
+    ctx.fillStyle = C.muted; ctx.font = SANS(24 * U);
+    ctx.fillText(tail, x + 34 * U, panelY + 144 * U);
+    ctx.restore();
+  });
+  const b6 = appear(t, b(148));
+  if (b6 > 0.01) {
+    ctx.save(); ctx.globalAlpha = b6;
+    ctx.fillStyle = C.mint; ctx.font = MONO(30 * U, 700); ctx.textAlign = 'left';
+    ctx.fillText('分析场景评测 6/6 · 黄金值由评测脚本独立重算', 120 * U, 850 * U);
+    ctx.restore();
+  }
+}
+
+// ============================== S9 生态 ==============================
+function sceneEcosystem(t, s) {
+  ctx.fillStyle = C.ink; ctx.font = SERIF(56 * U); ctx.textAlign = 'left';
+  ctx.fillText('织序即 harness：三大开放协议', 120 * U, 200 * U);
+  ctx.fillStyle = C.muted; ctx.font = SANS(28 * U);
+  ctx.fillText('全部按官方规范手写实现 · 零新增第三方依赖 · Python 3.9+ 可运行', 120 * U, 254 * U);
+  const cards = [
+    ['A2A', '智能体互通', 'AgentCard 发现 · message/send · SSE 流式 · 任务取消', 'Linux Foundation 开放协议'],
+    ['MCP', '工具输出', '9 个类型化工具 · 三代协议版本协商', '供任意 MCP harness 调用'],
+    ['Skills', '技能包', 'agentskills.io 标准 · 3 个 SKILL.md · 注入提示词', '同一技能多 harness 复用'],
+  ];
+  cards.forEach(([tag, name, desc, foot], i) => {
+    const p = appear(t, b(155) + i * b(2.5));
+    if (p <= 0.01) return;
+    const x = 120 * U + i * (560 * U + 30 * U);
+    ctx.save(); ctx.globalAlpha = p; ctx.translate(0, (1 - p) * 26 * U);
+    ctx.fillStyle = C.card; ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    roundRect(x, 320 * U, 560 * U, 300 * U, 18 * U); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = rgba(C.mint2, 0.14);
+    roundRect(x + 30 * U, 350 * U, 130 * U, 52 * U, 10 * U); ctx.fill();
+    ctx.fillStyle = C.mint; ctx.font = MONO(26 * U, 700); ctx.textAlign = 'left';
+    ctx.fillText(tag, x + 52 * U, 350 * U + 36 * U);
+    ctx.fillStyle = C.ink; ctx.font = SANS(38 * U, 600);
+    ctx.fillText(name, x + 30 * U, 460 * U);
+    ctx.fillStyle = C.muted; ctx.font = SANS(24 * U);
+    wrapText(desc, x + 30 * U, 508 * U, 500 * U, 38 * U);
+    ctx.fillStyle = C.mint; ctx.font = SANS(22 * U, 500);
+    ctx.fillText(foot, x + 30 * U, 592 * U);
+    ctx.restore();
+  });
+  const stats = [['18/18', '双场景回归'], ['6/6', 'live 通过'], ['0', '新增依赖'], ['7.1×', 'token 优势 vs 单 Agent']];
+  stats.forEach(([v, label], i) => {
+    const p = appear(t, b(164));
+    if (p <= 0.01) return;
+    const x = 120 * U + i * 430 * U;
+    ctx.save(); ctx.globalAlpha = p;
+    ctx.fillStyle = C.ink; ctx.font = MONO(54 * U, 700); ctx.textAlign = 'left';
+    ctx.fillText(v, x, 760 * U);
+    ctx.fillStyle = C.muted; ctx.font = SANS(24 * U);
+    ctx.fillText(label, x, 800 * U);
+    ctx.restore();
+  });
+}
+
+// ============================== S10 落版 ==============================
+function sceneEnd(t, s) {
+  const k = easeOut(seg(t, s.t0 + 0.2, s.t0 + 1.2));
+  ctx.save();
+  ctx.translate(W / 2, H / 2 - 40 * U);
+  ctx.scale(0.96 + 0.04 * k, 0.96 + 0.04 * k);
+  ctx.globalAlpha = k;
+  ctx.textAlign = 'center';
+  ctx.font = SERIF(140 * U);
+  const zh = '织序 ';
+  const wZh = ctx.measureText(zh).width;
+  const wEn = ctx.measureText('WeaveOrder').width;
+  const total = wZh + wEn;
+  let x = -total / 2;
+  ctx.fillStyle = C.ink; ctx.textAlign = 'left';
+  ctx.fillText(zh, x, -20 * U);
+  ctx.fillStyle = C.mint; ctx.fillText('WeaveOrder', x + wZh, -20 * U);
+  ctx.fillStyle = C.ink; ctx.font = SANS(40 * U, 300); ctx.textAlign = 'center';
+  ctx.fillText('把一句话，织成可执行、可审计的任务。', 0, 80 * U);
+  ctx.fillStyle = C.muted; ctx.font = MONO(26 * U);
+  ctx.fillText('github.com/iakRulan/weaveorder-agent · 书生 Intern-S2 · 兴智杯 2026', 0, 170 * U);
+  ctx.restore();
+}
+
+// ---- 文本工具 ----
+function wrapText(text, x, y, maxW, lh) {
+  const lines = wrapLines(text, maxW);
+  lines.forEach((line, i) => ctx.fillText(line, x, y + i * lh));
+  return lines;
+}
+function wrapLines(text, maxW) {
+  const out = []; let cur = '';
+  for (const ch of text) {
+    if (ctx.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function locate(haystack, needle, x0, y0, maxW, lh) {
+  const idx = haystack.indexOf(needle);
+  if (idx < 0) return null;
+  const fullLines = wrapLines(haystack, maxW);
+  let acc = 0, lineIdx = -1, col = -1;
+  for (let i = 0; i < fullLines.length; i++) {
+    const c = fullLines[i].indexOf(needle);
+    if (c >= 0) { lineIdx = i; col = c; break; }
+  }
+  if (lineIdx < 0) return null;
+  const line = fullLines[lineIdx];
+  const wPrefix = ctx.measureText(line.slice(0, col)).width;
+  const wNeedle = ctx.measureText(needle).width;
+  return { x: x0 + wPrefix, y: y0 + lineIdx * lh, w: wNeedle };
+}
+
+// ---- 初始化：加载字体与素材后再 READY ----
+(async () => {
+  await loadFonts([
+    '600 40px "Songti SC"', '300 20px "PingFang SC"', '600 20px "PingFang SC"',
+    '700 20px Menlo', '500 20px Menlo',
+  ]);
+  // 系统字体预热：把每个字体面按实际字重各画一次，避免首次渲染的懒加载差异
+  const off = document.createElement('canvas').getContext('2d');
+  for (const f of [SERIF(40), SANS(20, 300), SANS(20, 400), SANS(20, 500), SANS(20, 600), SANS(20, 700), MONO(20, 500), MONO(20, 700)]) {
+    off.font = f; off.fillText('织序WeaveOrder 0123456789 ¥%-58.4.', 0, 0);
+  }
+  // 文本位图稳定门：反复重绘采样直到位图尺寸连续多次不变（系统字体懒栅格化稳定后才开始渲染）
+  off.canvas.width = 1200; off.canvas.height = 300;
+  const sample = () => {
+    off.clearRect(0, 0, 1200, 300);
+    off.font = SERIF(58); off.fillText(GOAL, 10, 70);
+    off.font = SANS(28, 500); off.fillText('查政策 比价格 算预算 核合规 恢复失败 人工审批', 10, 130);
+    off.font = MONO(24, 700); off.fillText('¥2,960 -58.4% 7/7 A2A MCP', 10, 190);
+    return off.canvas.toDataURL().length;
+  };
+  let prev = sample(), stable = 0;
+  for (let i = 0; i < 40 && stable < 4; i++) {
+    await new Promise(r => setTimeout(r, 60));
+    const cur = sample();
+    if (cur === prev) stable++; else { prev = cur; stable = 0; }
+  }
+  await Promise.all(ASSETS.map(([k, src]) => loadImage(src).then(img => { IMGS[k] = img; })));
+  window.READY = true;
+})();
+</script>
+</body>
+</html>

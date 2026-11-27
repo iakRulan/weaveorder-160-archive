@@ -1,0 +1,19 @@
+{
+ "size": "1920x1080",
+ "every": 0.2,
+ "safe": null,
+ "issues": [
+  {
+   "kind": "tiny",
+   "what": "\"织序 WeaveOrder · 技术演示\" is 17px (1.6% of the frame height): unreadable on a phone unless it is a deliberate micro-annotation",
+   "t0": 0,
+   "t1": 112.6
+  },
+  {
+   "kind": "tiny",
+   "what": "\"书生 Intern-S2 · TokenPlan\" is 17px (1.6% of the frame height): unreadable on a phone unless it is a deliberate micro-annotation",
+   "t0": 0,
+   "t1": 112.6
+  }
+ ]
+}
