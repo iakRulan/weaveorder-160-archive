@@ -1,0 +1,314 @@
+[
+  {
+    "chapter": "coldopen",
+    "step": 1,
+    "text": "它排好了出差，却报不了。",
+    "audio": "coldopen/1.mp3"
+  },
+  {
+    "chapter": "coldopen",
+    "step": 2,
+    "text": "航班、酒店、预算，全写对了。你还挺满意。",
+    "audio": "coldopen/2.mp3"
+  },
+  {
+    "chapter": "coldopen",
+    "step": 3,
+    "text": "可真到报销和订票，这段建议一步都走不通。",
+    "audio": "coldopen/3.mp3"
+  },
+  {
+    "chapter": "coldopen",
+    "step": 4,
+    "text": "从建议到交付，中间隔着六道关卡。",
+    "audio": "coldopen/4.mp3"
+  },
+  {
+    "chapter": "coldopen",
+    "step": 5,
+    "text": "查政策，比价格，算预算。核合规，处理失败，等人批准。一关没过，方案重来。这六关，就是编排层要接的活。",
+    "audio": "coldopen/5.mp3"
+  },
+  {
+    "chapter": "ledger",
+    "step": 1,
+    "text": "我们做了个对照。同一个书生模型，同一个任务，同一个预算。",
+    "audio": "ledger/1.mp3"
+  },
+  {
+    "chapter": "ledger",
+    "step": 2,
+    "text": "单 Agent 让模型自己调工具，循环试错。九次调用。",
+    "audio": "ledger/2.mp3"
+  },
+  {
+    "chapter": "ledger",
+    "step": 3,
+    "text": "代价是四万九千七百八十一个 token。六十五秒，两千九百九。",
+    "audio": "ledger/3.mp3"
+  },
+  {
+    "chapter": "ledger",
+    "step": 4,
+    "text": "织序先出计划，再按依赖执行。七步，七千零三十四个 token。",
+    "audio": "ledger/4.mp3"
+  },
+  {
+    "chapter": "ledger",
+    "step": 5,
+    "text": "七点一倍。省下的不只是 token 费。",
+    "audio": "ledger/5.mp3"
+  },
+  {
+    "chapter": "ledger",
+    "step": 6,
+    "text": "计划先行，每一步该验什么、什么时候停，都是明确的。上下文也不用反复重放。",
+    "audio": "ledger/6.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 1,
+    "text": "织序有七个角色，各管一段。",
+    "audio": "architecture/1.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 2,
+    "text": "Intake 先锁硬约束，Planner 把目标排成任务图。",
+    "audio": "architecture/2.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 3,
+    "text": "Critic 在动手前挑毛病。缺审批，自动补上。",
+    "audio": "architecture/3.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 4,
+    "text": "执行器并行跑同层步骤。九个工具，从查政策到读写偏好。",
+    "audio": "architecture/4.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 5,
+    "text": "参数有 Schema 校验和纠偏。只读失败自动重试，写操作不重试。JSON 输出还有三层加固。",
+    "audio": "architecture/5.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 6,
+    "text": "校验器用确定性规则：预算、政策、费用明细，逐项对账。",
+    "audio": "architecture/6.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 7,
+    "text": "失败先放宽过滤条件，再优化预算组合，还不行才重规划，最多两轮。",
+    "audio": "architecture/7.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 8,
+    "text": "重规划只改没完成的部分。已发生的事实，不许改。",
+    "audio": "architecture/8.mp3"
+  },
+  {
+    "chapter": "architecture",
+    "step": 9,
+    "text": "结构化任务关掉思考，规划从分钟级降到秒级。Narrator 写报告，记忆有白名单和 0.7 阈值。",
+    "audio": "architecture/9.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 1,
+    "text": "这是一次真实运行。Intern-S2，没有 mock。",
+    "audio": "run/1.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 2,
+    "text": "解析五秒，规划二十九点五秒。审查三点七秒，执行一点一秒。",
+    "audio": "run/2.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 3,
+    "text": "验收二点七秒，七段加起来四十六秒。",
+    "audio": "run/3.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 4,
+    "text": "七个步骤全部成功。两千九百六，预算三千，还剩四十。",
+    "audio": "run/4.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 5,
+    "text": "八千五百零三个 token，零次重规划。七次工具调用，全部有记录。",
+    "audio": "run/5.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 6,
+    "text": "预订之前，系统停下来了。动作、参数、金额、风险等级，全摆在审批人面前。",
+    "audio": "run/6.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 7,
+    "text": "批准之后写进 Trace。拒绝也不会让任务崩掉，超时按拒绝处理。",
+    "audio": "run/7.mp3"
+  },
+  {
+    "chapter": "run",
+    "step": 8,
+    "text": "报告合规一百分，验收九十五分。每个数字都能查到哪一步、什么参数。",
+    "audio": "run/8.mp3"
+  },
+  {
+    "chapter": "live-demo",
+    "step": 1,
+    "text": "这是一段 Mock 演示。打开 Mock 演示，用内置数据把流程走一遍。它在预订之前停住了。",
+    "audio": "live-demo/1.mp3"
+  },
+  {
+    "chapter": "live-demo",
+    "step": 2,
+    "text": "动作、参数、金额、风险等级，全在审批卡上。批准之后，调用继续，事件写进 Trace。",
+    "audio": "live-demo/2.mp3"
+  },
+  {
+    "chapter": "live-demo",
+    "step": 3,
+    "text": "跑完，报告出来了。Mock 演示的验收是八十分；真实运行是九十五分。每个数字都能回查。",
+    "audio": "live-demo/3.mp3"
+  },
+  {
+    "chapter": "live-demo",
+    "step": 4,
+    "text": "再切到自主 Agent：不预生成计划，模型自己决定调哪个工具。选择、参数、结果，同样写进 Trace。",
+    "audio": "live-demo/4.mp3"
+  },
+  {
+    "chapter": "ablation",
+    "step": 1,
+    "text": "这套东西，到底哪一层在起作用？",
+    "audio": "ablation/1.mp3"
+  },
+  {
+    "chapter": "ablation",
+    "step": 2,
+    "text": "只关掉校验层，其余不动，再跑五条任务。加上 live 十二次真实运行。",
+    "audio": "ablation/2.mp3"
+  },
+  {
+    "chapter": "ablation",
+    "step": 3,
+    "text": "五条全过，变成只有一条能过。",
+    "audio": "ablation/3.mp3"
+  },
+  {
+    "chapter": "ablation",
+    "step": 4,
+    "text": "两千九百六的方案，在两千预算下被当成成功上报。",
+    "audio": "ablation/4.mp3"
+  },
+  {
+    "chapter": "ablation",
+    "step": 5,
+    "text": "注入的故障，两轮重规划也没救回来。",
+    "audio": "ablation/5.mp3"
+  },
+  {
+    "chapter": "ablation",
+    "step": 6,
+    "text": "换真实模型复测，三次全过变成一次。",
+    "audio": "ablation/6.mp3"
+  },
+  {
+    "chapter": "ablation",
+    "step": 7,
+    "text": "串行执行和去掉重规划，这组任务仍然全过。能放宽的故障，确定性修复兜住；结构性的故障，才轮到重规划。两种故障，两层兜底。",
+    "audio": "ablation/7.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 1,
+    "text": "同一套引擎，换一组工具，就是另一个场景。",
+    "audio": "second-scene/1.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 2,
+    "text": "读 CSV，用 sqlite3 跑聚合，只允许 SELECT。再渲染报告。",
+    "audio": "second-scene/2.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 3,
+    "text": "工具换了，校验和追踪没换。四十八行销售记录，两处缺失值。",
+    "audio": "second-scene/3.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 4,
+    "text": "华东数码九月环比跌百分之五十八点四。华东整体跌百分之二十二点三。",
+    "audio": "second-scene/4.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 5,
+    "text": "全国只跌百分之八点七。评测六项全过，标准答案独立重算。",
+    "audio": "second-scene/5.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 6,
+    "text": "我们让报告把跌幅写成负二十九点二。校验开着，当场拦下。",
+    "audio": "second-scene/6.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 7,
+    "text": "校验一关，错数字就发出去了。西北大区没数据，它直接报失败，不编造。",
+    "audio": "second-scene/7.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 8,
+    "text": "缺失值只披露，不插补。对外，它还能当 MCP 工具库、A2A 智能体和技能包。",
+    "audio": "second-scene/8.mp3"
+  },
+  {
+    "chapter": "second-scene",
+    "step": 9,
+    "text": "MCP 支持三代协议版本协商。A2A 有卡片发现、流式和任务取消。",
+    "audio": "second-scene/9.mp3"
+  },
+  {
+    "chapter": "close",
+    "step": 1,
+    "text": "两个场景确定性回归十八项，全过。差旅十二，分析六。其中六项再用 live 复测，也全过。",
+    "audio": "close/1.mp3"
+  },
+  {
+    "chapter": "close",
+    "step": 2,
+    "text": "七点一倍的 token 优势，没有新增一个第三方依赖。Python 3.9 以上就能跑。",
+    "audio": "close/2.mp3"
+  },
+  {
+    "chapter": "close",
+    "step": 3,
+    "text": "一句话进来，出来的是能执行、能校验，还能审计的任务。",
+    "audio": "close/3.mp3"
+  },
+  {
+    "chapter": "close",
+    "step": 4,
+    "text": "代码、评测、技术文档都在 GitHub，搜 weaveorder-agent。",
+    "audio": "close/4.mp3"
+  }
+]
