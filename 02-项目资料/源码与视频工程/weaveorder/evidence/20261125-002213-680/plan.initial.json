@@ -1,0 +1,140 @@
+{
+  "goal": "安排2026-12-04上海到深圳客户拜访行程，2026-12-06返回，预算4000元，偏好早班机",
+  "assumptions": [
+    "默认单人出行",
+    "默认选择经济舱",
+    "酒店默认选择深圳市内",
+    "机票默认为经济舱价格"
+  ],
+  "strategy": "dag",
+  "created_by": "llm",
+  "notes": "",
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "检索差旅政策",
+      "tool": "check_policy",
+      "args": {
+        "query": "机票 酒店 预算 审批"
+      },
+      "depends_on": [],
+      "success": "返回至少 1 条政策",
+      "risk": 0,
+      "optional": false
+    },
+    {
+      "id": "s2",
+      "goal": "搜索去程航班（上海→深圳，2026-12-04，偏好早班机）",
+      "tool": "search_flights",
+      "args": {
+        "origin": "上海",
+        "destination": "深圳",
+        "date": "2026-12-04",
+        "depart_before": "12:00"
+      },
+      "depends_on": [
+        "s1"
+      ],
+      "success": "返回至少 1 个航班选项",
+      "risk": 1,
+      "optional": false
+    },
+    {
+      "id": "s3",
+      "goal": "搜索返程航班（深圳→上海，2026-12-06）",
+      "tool": "search_flights",
+      "args": {
+        "origin": "深圳",
+        "destination": "上海",
+        "date": "2026-12-06"
+      },
+      "depends_on": [
+        "s1",
+        "s2"
+      ],
+      "success": "返回至少 1 个航班选项",
+      "risk": 1,
+      "optional": false
+    },
+    {
+      "id": "s4",
+      "goal": "搜索深圳酒店（2026-12-04 入住，2026-12-06 离店，2晚）",
+      "tool": "search_hotels",
+      "args": {
+        "city": "深圳",
+        "checkin": "2026-12-04",
+        "checkout": "2026-12-06"
+      },
+      "depends_on": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "success": "返回至少 1 个酒店选项",
+      "risk": 1,
+      "optional": false
+    },
+    {
+      "id": "s5",
+      "goal": "计算差旅总费用",
+      "tool": "compute_trip_cost",
+      "args": {
+        "outbound_price": "$s2.best.price",
+        "return_price": "$s3.best.price",
+        "hotel_price": "$s4.best.price",
+        "nights": 2,
+        "budget": 4000
+      },
+      "depends_on": [
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "success": "返回分项明细与预算差额",
+      "risk": 0,
+      "optional": false
+    },
+    {
+      "id": "s6",
+      "goal": "生成行程草案并检查合规性",
+      "tool": "draft_itinerary",
+      "args": {
+        "goal": "安排2026-12-04上海到深圳客户拜访，2026-12-06返回，预算4000元，偏好早班机",
+        "outbound": "$s2.best",
+        "inbound": "$s3.best",
+        "hotel": "$s4.best",
+        "policy": "$s1",
+        "cost": "$s5",
+        "budget": 4000,
+        "nights": 2
+      },
+      "depends_on": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "success": "返回 markdown 行程单与合规结论",
+      "risk": 1,
+      "optional": false
+    },
+    {
+      "id": "s7",
+      "goal": "提交人工审批",
+      "tool": "request_approval",
+      "args": {
+        "action": "审批差旅预订",
+        "detail": "$s6.summary",
+        "amount": "$s5.total"
+      },
+      "depends_on": [
+        "s6",
+        "s5"
+      ],
+      "success": "审批通过 approved=true",
+      "risk": 2,
+      "optional": false
+    }
+  ]
+}

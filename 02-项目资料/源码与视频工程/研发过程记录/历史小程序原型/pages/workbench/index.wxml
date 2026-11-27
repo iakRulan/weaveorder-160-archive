@@ -1,0 +1,79 @@
+<view class="shell">
+  <view class="hero">
+    <text class="hero-label">织序 WeaveOrder</text>
+    <text class="title">差旅工作台</text>
+    <text class="subtitle">提交出行目标，查看报价、审批和执行记录</text>
+  </view>
+
+  <view class="card">
+    <view class="heading">服务连接</view>
+    <view class="row">
+      <input class="field grow" value="{{serverInput}}" bindinput="changeServer" placeholder="HTTPS 服务地址" />
+      <button size="mini" class="secondary" disabled="{{working}}" bindtap="connect">{{connected ? '重新连接' : '连接'}}</button>
+    </view>
+    <view wx:if="{{connected}}" class="connected">已连接 · {{server}}</view>
+  </view>
+
+  <view wx:if="{{connected}}" class="card">
+    <view class="row between"><text class="heading">新建行程</text><text class="link" bindtap="fillExample">填入近期示例</text></view>
+    <textarea class="field goal" value="{{goal}}" bindinput="changeGoal" maxlength="200" placeholder="写明城市、日期和预算" />
+    <view class="row between selector">
+      <view><text>书生模型</text><text class="hint">{{canUseModel ? modelName : '当前服务仅提供规则规划'}}</text></view>
+      <switch checked="{{useModel}}" disabled="{{!canUseModel || active}}" bindchange="setModel" color="#136957" />
+    </view>
+    <view class="row between selector">
+      <view><text>飞猪报价</text><text class="hint">{{canUseFlyai ? '实时查询，酒店展示价可能为区间' : '当前服务仅提供内置目录'}}</text></view>
+      <switch checked="{{useFlyai}}" disabled="{{!canUseFlyai || active}}" bindchange="setFlyai" color="#136957" />
+    </view>
+    <button class="primary" disabled="{{working || active}}" bindtap="startRun">开始编排</button>
+  </view>
+
+  <view wx:if="{{connected}}" class="card">
+    <view class="heading">接续网页运行</view>
+    <view class="row">
+      <input class="field grow" value="{{runInput}}" bindinput="changeRun" placeholder="输入运行 ID" />
+      <button size="mini" class="secondary" bindtap="openEnteredRun">打开</button>
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+
+  <view wx:if="{{runId}}" class="card">
+    <view class="row between"><text class="heading">{{status}}</text><text class="link" bindtap="copyWeb">复制网页链接</text></view>
+    <text class="hint selectable" selectable>{{runId}} · {{runModel}} · {{runSource}}</text>
+    <text wx:if="{{active && stage}}" class="phase">{{stage}}</text>
+    <view wx:if="{{hasTotal}}" class="totals">
+      <view><text class="amount">¥{{facts.total}}</text><text class="hint">{{facts.budget_uses_estimate ? '含酒店展示区间估算' : '预估合计'}}</text></view>
+      <view><text class="amount">¥{{facts.budget}}</text><text class="hint">行程预算</text></view>
+    </view>
+    <view wx:if="{{approval}}" class="approval">
+      <view class="heading">{{approval.action}}</view>
+      <text class="hint" selectable>{{approval.detail}}</text>
+      <view class="row">
+        <button size="mini" class="secondary" data-approved="no" disabled="{{working}}" bindtap="resolveApproval">拒绝方案</button>
+        <button size="mini" class="primary" data-approved="yes" disabled="{{working}}" bindtap="resolveApproval">确认方案</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{facts.quotes && facts.quotes.length}}" class="card">
+    <view class="heading">供应商报价记录</view>
+    <view wx:for="{{facts.quotes}}" wx:key="label" class="event">
+      <text>{{item.label}} · {{item.count}} 项</text>
+      <text class="hint">{{item.fetched_at}}{{item.trial ? ' · 飞猪体验模式' : ''}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{events.length}}" class="card">
+    <view class="heading">执行记录</view>
+    <view wx:for="{{events}}" wx:key="seq" class="event">
+      <text class="seq">#{{item.seq}}</text><text>{{item.title}}</text>
+      <text wx:if="{{item.detail}}" class="hint">{{item.detail}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{report}}" class="card">
+    <view class="heading">行程报告</view>
+    <text selectable class="report">{{report}}</text>
+  </view>
+</view>

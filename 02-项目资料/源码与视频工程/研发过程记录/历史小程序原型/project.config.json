@@ -1,0 +1,6 @@
+{
+  "appid": "touristappid",
+  "projectname": "WeaveOrder",
+  "compileType": "miniprogram",
+  "setting": { "es6": true, "urlCheck": true }
+}

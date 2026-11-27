@@ -1,0 +1,131 @@
+{
+  "goal": "安排2026-12-04上海到深圳客户拜访，2026-12-06返回，预算4000元，优先直飞",
+  "assumptions": [
+    "默认单人出行",
+    "默认选择经济舱",
+    "酒店是否需靠近客户具体办公地点待确认"
+  ],
+  "strategy": "dag",
+  "created_by": "llm",
+  "notes": "",
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "检索差旅政策",
+      "tool": "check_policy",
+      "args": {
+        "query": "机票 酒店 预算 审批"
+      },
+      "depends_on": [],
+      "success": "返回至少 1 条政策",
+      "risk": 0,
+      "optional": false
+    },
+    {
+      "id": "s2",
+      "goal": "搜索上海到深圳去程航班",
+      "tool": "search_flights",
+      "args": {
+        "origin": "上海",
+        "destination": "深圳客户拜访",
+        "date": "2026-12-04",
+        "direct_only": true
+      },
+      "depends_on": [],
+      "success": "返回去程航班选项",
+      "risk": 0,
+      "optional": false
+    },
+    {
+      "id": "s3",
+      "goal": "搜索深圳到上海返程航班",
+      "tool": "search_flights",
+      "args": {
+        "origin": "深圳客户拜访",
+        "destination": "上海",
+        "date": "2026-12-06",
+        "direct_only": true
+      },
+      "depends_on": [],
+      "success": "返回返程航班选项",
+      "risk": 0,
+      "optional": false
+    },
+    {
+      "id": "s4",
+      "goal": "搜索深圳酒店",
+      "tool": "search_hotels",
+      "args": {
+        "city": "深圳客户拜访",
+        "checkin": "2026-12-04",
+        "checkout": "2026-12-06"
+      },
+      "depends_on": [],
+      "success": "返回酒店选项",
+      "risk": 0,
+      "optional": false
+    },
+    {
+      "id": "s5",
+      "goal": "计算差旅总费用",
+      "tool": "compute_trip_cost",
+      "args": {
+        "outbound_price": "$s2.best.price",
+        "return_price": "$s3.best.price",
+        "hotel_price": "$s4.best.price",
+        "nights": 2,
+        "budget": 4000
+      },
+      "depends_on": [
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "success": "返回费用明细与预算差额",
+      "risk": 0,
+      "optional": false
+    },
+    {
+      "id": "s6",
+      "goal": "起草行程单",
+      "tool": "draft_itinerary",
+      "args": {
+        "goal": "安排2026-12-04上海到深圳客户拜访，2026-12-06返回，预算4000元，优先直飞",
+        "outbound": "$s2.best",
+        "inbound": "$s3.best",
+        "hotel": "$s4.best",
+        "policy": "$s1",
+        "cost": "$s5",
+        "budget": 4000,
+        "nights": 2
+      },
+      "depends_on": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "success": "返回带合规检查的行程单",
+      "risk": 1,
+      "optional": false
+    },
+    {
+      "id": "s7",
+      "goal": "提交人工审批",
+      "tool": "request_approval",
+      "args": {
+        "action": "预订行程",
+        "detail": "$s6.summary",
+        "amount": "$s5.total"
+      },
+      "depends_on": [
+        "s6",
+        "s5"
+      ],
+      "success": "审批通过",
+      "risk": 2,
+      "optional": false
+    }
+  ]
+}

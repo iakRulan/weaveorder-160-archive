@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/workbench/index"],
+  "window": {
+    "navigationBarTitleText": "织序 WeaveOrder",
+    "navigationBarBackgroundColor": "#f4f7f6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f7f6"
+  },
+  "style": "v2"
+}
