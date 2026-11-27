@@ -1,0 +1,10 @@
+{
+  "source": "离线内置目录，浏览器实际依次点击",
+  "returnedRun": "20261125-163016-578",
+  "returnedStatus": "denied",
+  "returnedAmount": 2130,
+  "originalComment": "当前预算不足，请按调整后的差旅预算重新申报。",
+  "newRun": "20261125-163018-643",
+  "approvalStatus": "approved",
+  "revisedAmount": 2960
+}

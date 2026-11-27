@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-26T20:22:42",
+  "preferences": {
+    "flight_time_pref": {
+      "value": "早班机",
+      "evidence": "用户提到早班机",
+      "confidence": 0.8,
+      "source": "rule",
+      "updated_at": "2026-11-26T20:22:42"
+    }
+  },
+  "stats": {
+    "runs": 1,
+    "total_cost": 2960.0,
+    "avg_budget": 3000.0,
+    "avg_total": 2960.0
+  },
+  "routes": {
+    "上海>深圳": {
+      "count": 1,
+      "last": "2026-11-26T20:22:42",
+      "last_total": 2960.0
+    }
+  }
+}

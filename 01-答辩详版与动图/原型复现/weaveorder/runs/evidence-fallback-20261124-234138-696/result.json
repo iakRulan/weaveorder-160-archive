@@ -1,0 +1,1321 @@
+{
+  "run_id": "evidence-fallback-20261124-234138-696",
+  "goal": "安排 2026-12-04 上海到深圳客户拜访，2026-12-06 返回，预算 4000 元，优先直飞。",
+  "mode": "dag",
+  "status": "ok",
+  "error": "",
+  "mock": false,
+  "quote_source": "flyai",
+  "model": "intern-s2",
+  "fast_model": "qwen3.8-27b",
+  "version": "0.4.0",
+  "started_at": "2026-11-24T23:41:38",
+  "finished_at": "2026-11-24T23:45:09",
+  "duration_ms": 211045,
+  "request": {
+    "origin": "上海",
+    "destination": "深圳",
+    "depart": "2026-12-04",
+    "return_date": "2026-12-06",
+    "nights": 2,
+    "budget": 4000,
+    "preferences": [
+      "直飞"
+    ],
+    "purpose": "客户拜访",
+    "party_size": 1,
+    "confidence": 0.95,
+    "questions": [
+      "是否需要预订酒店？",
+      "对酒店位置或品牌有特定要求吗？"
+    ],
+    "assumptions": [
+      "默认单人出行",
+      "默认经济舱"
+    ],
+    "missing": [],
+    "source": "llm+rule"
+  },
+  "questions": [
+    "是否需要预订酒店？",
+    "对酒店位置或品牌有特定要求吗？"
+  ],
+  "plan": {
+    "goal": "安排 2026-12-04 上海到深圳客户拜访，2026-12-06 返回，预算 4000 元，优先直飞。",
+    "assumptions": [
+      "上海 → 深圳",
+      "2026-12-04 至 2026-12-06（2 晚）",
+      "预算 4000 元",
+      "直飞"
+    ],
+    "strategy": "dag",
+    "created_by": "rule",
+    "notes": "",
+    "steps": [
+      {
+        "id": "s1",
+        "goal": "检索差旅政策",
+        "tool": "check_policy",
+        "args": {
+          "query": "机票 酒店 预算 审批 红眼"
+        },
+        "depends_on": [],
+        "success": "返回至少 1 条政策条款",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s2",
+        "goal": "搜索去程航班",
+        "tool": "search_flights",
+        "args": {
+          "origin": "上海",
+          "destination": "深圳",
+          "date": "2026-12-04",
+          "direct_only": true
+        },
+        "depends_on": [],
+        "success": "返回至少 1 个去程航班选项",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s3",
+        "goal": "搜索返程航班",
+        "tool": "search_flights",
+        "args": {
+          "origin": "深圳",
+          "destination": "上海",
+          "date": "2026-12-06"
+        },
+        "depends_on": [],
+        "success": "返回至少 1 个返程航班选项",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s4",
+        "goal": "搜索酒店",
+        "tool": "search_hotels",
+        "args": {
+          "city": "深圳",
+          "checkin": "2026-12-04",
+          "checkout": "2026-12-06"
+        },
+        "depends_on": [],
+        "success": "返回至少 1 个酒店选项",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s5",
+        "goal": "计算往返总费用",
+        "tool": "compute_trip_cost",
+        "args": {
+          "outbound_price": "$s2.best.price",
+          "return_price": "$s3.best.price",
+          "hotel_price": "$s4.best.price",
+          "nights": 2,
+          "budget": 4000
+        },
+        "depends_on": [
+          "s2",
+          "s3",
+          "s4"
+        ],
+        "success": "总费用不超过 4000 元",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s6",
+        "goal": "生成行程草案",
+        "tool": "draft_itinerary",
+        "args": {
+          "goal": "安排 2026-12-04 上海到深圳客户拜访，2026-12-06 返回，预算 4000 元，优先直飞。",
+          "outbound": "$s2.best",
+          "inbound": "$s3.best",
+          "hotel": "$s4.best",
+          "policy": "$s1",
+          "cost": "$s5",
+          "budget": 4000,
+          "nights": 2
+        },
+        "depends_on": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5"
+        ],
+        "success": "包含交通、住宿、费用、政策依据与合规检查",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s7",
+        "goal": "提交预订审批",
+        "tool": "request_approval",
+        "args": {
+          "action": "预订往返航班与酒店",
+          "detail": "$s6.summary",
+          "amount": "$s5.total"
+        },
+        "depends_on": [
+          "s6"
+        ],
+        "success": "获得人工确认",
+        "risk": 2,
+        "optional": false
+      }
+    ]
+  },
+  "initial_plan": {
+    "goal": "安排 2026-12-04 上海到深圳客户拜访，2026-12-06 返回，预算 4000 元，优先直飞。",
+    "assumptions": [
+      "上海 → 深圳",
+      "2026-12-04 至 2026-12-06（2 晚）",
+      "预算 4000 元",
+      "直飞"
+    ],
+    "strategy": "dag",
+    "created_by": "rule",
+    "notes": "",
+    "steps": [
+      {
+        "id": "s1",
+        "goal": "检索差旅政策",
+        "tool": "check_policy",
+        "args": {
+          "query": "机票 酒店 预算 审批 红眼"
+        },
+        "depends_on": [],
+        "success": "返回至少 1 条政策条款",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s2",
+        "goal": "搜索去程航班",
+        "tool": "search_flights",
+        "args": {
+          "origin": "上海",
+          "destination": "深圳",
+          "date": "2026-12-04",
+          "direct_only": true
+        },
+        "depends_on": [],
+        "success": "返回至少 1 个去程航班选项",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s3",
+        "goal": "搜索返程航班",
+        "tool": "search_flights",
+        "args": {
+          "origin": "深圳",
+          "destination": "上海",
+          "date": "2026-12-06"
+        },
+        "depends_on": [],
+        "success": "返回至少 1 个返程航班选项",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s4",
+        "goal": "搜索酒店",
+        "tool": "search_hotels",
+        "args": {
+          "city": "深圳",
+          "checkin": "2026-12-04",
+          "checkout": "2026-12-06"
+        },
+        "depends_on": [],
+        "success": "返回至少 1 个酒店选项",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s5",
+        "goal": "计算往返总费用",
+        "tool": "compute_trip_cost",
+        "args": {
+          "outbound_price": "$s2.best.price",
+          "return_price": "$s3.best.price",
+          "hotel_price": "$s4.best.price",
+          "nights": 2,
+          "budget": 4000
+        },
+        "depends_on": [
+          "s2",
+          "s3",
+          "s4"
+        ],
+        "success": "总费用不超过 4000 元",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s6",
+        "goal": "生成行程草案",
+        "tool": "draft_itinerary",
+        "args": {
+          "goal": "安排 2026-12-04 上海到深圳客户拜访，2026-12-06 返回，预算 4000 元，优先直飞。",
+          "outbound": "$s2.best",
+          "inbound": "$s3.best",
+          "hotel": "$s4.best",
+          "policy": "$s1",
+          "cost": "$s5",
+          "budget": 4000,
+          "nights": 2
+        },
+        "depends_on": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5"
+        ],
+        "success": "包含交通、住宿、费用、政策依据与合规检查",
+        "risk": 0,
+        "optional": false
+      },
+      {
+        "id": "s7",
+        "goal": "提交预订审批",
+        "tool": "request_approval",
+        "args": {
+          "action": "预订往返航班与酒店",
+          "detail": "$s6.summary",
+          "amount": "$s5.total"
+        },
+        "depends_on": [
+          "s6"
+        ],
+        "success": "获得人工确认",
+        "risk": 2,
+        "optional": false
+      }
+    ]
+  },
+  "statuses": {
+    "s1": {
+      "status": "ok",
+      "reason": "ok",
+      "tool": "check_policy",
+      "goal": "检索差旅政策",
+      "latency_ms": 9
+    },
+    "s2": {
+      "status": "ok",
+      "reason": "ok",
+      "tool": "search_flights",
+      "goal": "搜索去程航班",
+      "latency_ms": 1127
+    },
+    "s3": {
+      "status": "ok",
+      "reason": "ok",
+      "tool": "search_flights",
+      "goal": "搜索返程航班",
+      "latency_ms": 1412
+    },
+    "s4": {
+      "status": "ok",
+      "reason": "ok",
+      "tool": "search_hotels",
+      "goal": "搜索酒店",
+      "latency_ms": 1716
+    },
+    "s5": {
+      "status": "ok",
+      "reason": "ok",
+      "tool": "compute_trip_cost",
+      "goal": "计算往返总费用",
+      "latency_ms": 0
+    },
+    "s6": {
+      "status": "ok",
+      "reason": "ok",
+      "tool": "draft_itinerary",
+      "goal": "生成行程草案",
+      "latency_ms": 0
+    },
+    "s7": {
+      "status": "ok",
+      "reason": "ok",
+      "tool": "request_approval",
+      "goal": "提交预订审批",
+      "latency_ms": 1247
+    }
+  },
+  "warnings": [],
+  "review_notes": [
+    "验收建议：酒店地址与‘客户拜访’目的存在潜在错位：草案未明确客户具体位置，仅标注‘距客户地点待核实’，若客户不在西丽片区，可能影响拜访效率，建议补充客户大致区域或确认酒店位置合理性。",
+    "验收建议：酒店价格显示为‘¥7x’，虽按¥79估算，但‘x’为模糊字符，建议明确实际展示价或注明估算依据，避免后续对账歧义。"
+  ],
+  "critique": {
+    "verdict": "accept",
+    "issues": [],
+    "suggestions": [
+      "s3 建议增加 direct_only: true 以符合用户'优先直飞'的偏好，虽然当前未强制，但能提升方案质量。"
+    ],
+    "risk_notes": [
+      "用户未明确酒店具体位置或品牌要求，s4 仅按城市搜索，后续可能需要人工确认酒店是否满足客户拜访的便利性需求。",
+      "s5 中 hotel_price 引用 $s4.best.price，需确认该字段是单晚价格还是总价，若为单晚价格，计算逻辑需确保乘以 nights=2，否则费用计算可能错误。"
+    ]
+  },
+  "verifier": {
+    "ok": true,
+    "score": 92,
+    "issues": [
+      "酒店地址与‘客户拜访’目的存在潜在错位：草案未明确客户具体位置，仅标注‘距客户地点待核实’，若客户不在西丽片区，可能影响拜访效率，建议补充客户大致区域或确认酒店位置合理性。",
+      "酒店价格显示为‘¥7x’，虽按¥79估算，但‘x’为模糊字符，建议明确实际展示价或注明估算依据，避免后续对账歧义。"
+    ],
+    "strengths": [
+      "日期与路线完全一致：去程2026-12-04，返程2026-12-06，覆盖2晚住宿，符合约束。",
+      "往返航班齐全，均为直飞（HU7726、ZH9511），满足‘优先直飞’偏好。",
+      "费用明细清晰，包含往返机票与住宿，合计¥1,138，远低于¥4,000预算，无超支风险。",
+      "合规检查完整，引用政策依据（APV-01/02, FLT-03/05），并确认无政策冲突。",
+      "待确认事项覆盖价格时效、退改条款、库存复核，并明确织序不提交订单，边界清晰。"
+    ]
+  },
+  "facts": {
+    "origin": "上海",
+    "destination": "深圳",
+    "depart": "2026-12-04",
+    "return_date": "2026-12-06",
+    "nights": 2,
+    "total": 1138.0,
+    "budget": 4000.0,
+    "outbound_flight": "HU7726",
+    "inbound_flight": "ZH9511",
+    "hotel": "寓见公寓(西丽地铁店)",
+    "hotel_price": 79.0,
+    "compliance_score": 100,
+    "violations": [],
+    "warnings": [],
+    "breakdown": [
+      {
+        "item": "去程机票",
+        "detail": "经济舱",
+        "amount": 560.0
+      },
+      {
+        "item": "返程机票",
+        "detail": "经济舱",
+        "amount": 420.0
+      },
+      {
+        "item": "酒店住宿",
+        "detail": "¥79 × 2 晚",
+        "amount": 158.0
+      }
+    ],
+    "outbound_price": 560.0,
+    "outbound_depart": "08:55",
+    "inbound_price": 420.0,
+    "inbound_depart": "08:35",
+    "hotel_distance_km": null,
+    "hotel_price_display": "¥7x",
+    "budget_uses_estimate": true,
+    "quotes": [
+      {
+        "label": "上海 → 深圳",
+        "source": "flyai",
+        "fetched_at": "2026-11-24T15:44:04+00:00",
+        "count": 10,
+        "trial": true
+      },
+      {
+        "label": "深圳 → 上海",
+        "source": "flyai",
+        "fetched_at": "2026-11-24T15:44:04+00:00",
+        "count": 10,
+        "trial": true
+      },
+      {
+        "label": "住宿",
+        "source": "flyai",
+        "fetched_at": "2026-11-24T15:44:05+00:00",
+        "count": 9,
+        "trial": true
+      }
+    ],
+    "purpose": "客户拜访",
+    "preferences": [
+      "直飞"
+    ],
+    "compliance_ok": true,
+    "policy_warnings": [],
+    "replans": 0,
+    "approvals": [
+      {
+        "approval_id": "ap-1795535045244-1",
+        "step_id": "s7",
+        "action": "确认飞猪差旅报价方案",
+        "detail": "去程 新海航|海南航空HU7726 2026-12-04 08:55 ¥560；返程 深航ZH9511 2026-12-06 08:35 ¥420；寓见公寓(西丽地铁店) ¥79/晚（展示价区间上端，估算） × 2 晚；合计 ¥1,138",
+        "amount": 1138.0,
+        "risk": 2,
+        "created_at": "2026-11-24T23:44:05",
+        "status": "approved",
+        "note": "微信小程序确认方案",
+        "channel": "miniprogram-http-simulated"
+      }
+    ],
+    "status": "ok",
+    "approval_brief": {
+      "schema": "weaveorder.approval_brief.v2",
+      "stage": "replay",
+      "run_id": "20261124-234138-696",
+      "generated_at": "2026-11-26T20:12:15",
+      "trip": {
+        "origin": "上海",
+        "destination": "深圳",
+        "depart": "2026-12-04",
+        "return_date": "2026-12-06",
+        "nights": 2,
+        "purpose": "客户拜访",
+        "budget": 4000.0
+      },
+      "data_origin": {
+        "quote_source": "flyai",
+        "sources": [
+          "flyai"
+        ],
+        "label": "飞猪开放平台实时查询",
+        "offline": false,
+        "trial": true,
+        "fetched_at": "2026-11-24 23:44（北京时间）"
+      },
+      "verdict": {
+        "code": "within_budget",
+        "label": "预算内 · 0 项需标注 · 4 项待核",
+        "approvable": true,
+        "headline": "测算 ¥1,138 ≤ 预算 ¥4,000，剩余 ¥2,862。"
+      },
+      "hard_constraints": [
+        {
+          "key": "route",
+          "label": "路线",
+          "required": "上海 ⇄ 深圳",
+          "actual": "上海→深圳 / 深圳→上海；酒店城市 深圳",
+          "status": "met",
+          "note": ""
+        },
+        {
+          "key": "dates",
+          "label": "日期",
+          "required": "2026-12-04 去 / 2026-12-06 回",
+          "actual": "航班 2026-12-04 / 2026-12-06；入住 2026-12-04—2026-12-06",
+          "status": "met",
+          "note": ""
+        },
+        {
+          "key": "budget",
+          "label": "预算上限",
+          "required": "≤ ¥4,000",
+          "actual": "¥1,138",
+          "status": "met"
+        }
+      ],
+      "soft_preferences": [
+        {
+          "label": "直飞",
+          "status": "met",
+          "note": "去返程均直飞"
+        }
+      ],
+      "relaxations": [],
+      "cost": {
+        "lines": [
+          {
+            "item": "去程机票",
+            "ref": "新海航|海南航空 HU7726",
+            "detail": "2026-12-04 08:55–11:40",
+            "amount": 560.0,
+            "display_price": "¥560",
+            "estimated": false,
+            "source": "flyai",
+            "source_label": "飞猪开放平台实时查询",
+            "fetched_at": "2026-11-24T15:44:04+00:00",
+            "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1Melj4"
+          },
+          {
+            "item": "返程机票",
+            "ref": "深航 ZH9511",
+            "detail": "2026-12-06 08:35–11:00",
+            "amount": 420.0,
+            "display_price": "¥420",
+            "estimated": false,
+            "source": "flyai",
+            "source_label": "飞猪开放平台实时查询",
+            "fetched_at": "2026-11-24T15:44:04+00:00",
+            "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F315mEP"
+          },
+          {
+            "item": "酒店住宿",
+            "ref": "寓见公寓(西丽地铁店)",
+            "detail": "¥79/晚 × 2 晚",
+            "amount": 158.0,
+            "display_price": "¥7x",
+            "estimated": true,
+            "estimate_basis": "供应商展示 ¥7x（数字被遮盖），按区间上端 ¥79/晚 测算；区间下端 ¥70/晚",
+            "source": "flyai",
+            "source_label": "飞猪开放平台实时查询",
+            "fetched_at": "2026-11-24T15:44:05+00:00",
+            "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4PtJYo"
+          }
+        ],
+        "total": 1138.0,
+        "total_low": 1120.0,
+        "budget": 4000.0,
+        "remaining": 2862.0,
+        "over_by": null,
+        "method": "compute_trip_cost(去程 + 返程 + 酒店单价 × 晚数)，与运行中的费用步骤同一函数"
+      },
+      "policy": {
+        "score": 100,
+        "score_note": "",
+        "checked": 8,
+        "passed": 8,
+        "flagged": 0,
+        "unverified": 4,
+        "checks": [
+          {
+            "rule": "FLT-03",
+            "label": "去程单程价上限",
+            "status": "pass",
+            "detail": "HU7726 ¥560 ≤ 1800"
+          },
+          {
+            "rule": "FLT-05",
+            "label": "去程起飞时段",
+            "status": "pass",
+            "detail": "HU7726 08:55"
+          },
+          {
+            "rule": "FLT-04",
+            "label": "去程直飞",
+            "status": "pass",
+            "detail": "HU7726 直飞"
+          },
+          {
+            "rule": "FLT-06",
+            "label": "去程退改",
+            "status": "unverified",
+            "detail": "HU7726 供应商未返回退改条款"
+          },
+          {
+            "rule": "FLT-03",
+            "label": "返程单程价上限",
+            "status": "pass",
+            "detail": "ZH9511 ¥420 ≤ 1800"
+          },
+          {
+            "rule": "FLT-05",
+            "label": "返程起飞时段",
+            "status": "pass",
+            "detail": "ZH9511 08:35"
+          },
+          {
+            "rule": "FLT-04",
+            "label": "返程直飞",
+            "status": "pass",
+            "detail": "ZH9511 直飞"
+          },
+          {
+            "rule": "FLT-06",
+            "label": "返程退改",
+            "status": "unverified",
+            "detail": "ZH9511 供应商未返回退改条款"
+          },
+          {
+            "rule": "HTL-01",
+            "label": "酒店城市标准",
+            "status": "pass",
+            "detail": "¥79/晚（按展示区间上端估算） ≤ 550"
+          },
+          {
+            "rule": "HTL-02",
+            "label": "距办事地点",
+            "status": "unverified",
+            "detail": "未取得客户位置或距离字段，无法核验 3km 要求"
+          },
+          {
+            "rule": "HTL-04",
+            "label": "免费取消",
+            "status": "unverified",
+            "detail": "供应商未返回取消政策"
+          },
+          {
+            "rule": "APV-02",
+            "label": "预算",
+            "status": "pass",
+            "detail": "¥1,138 ≤ ¥4,000"
+          }
+        ],
+        "source": "data/policy.md（差旅政策）"
+      },
+      "review_items": [
+        {
+          "kind": "price",
+          "text": "酒店展示价 ¥7x 被遮盖，预算按 ¥79/晚 保守估算；结算价、房型与税费需在供应商页面复核。"
+        },
+        {
+          "kind": "field",
+          "rule": "FLT-06",
+          "text": "去程退改：HU7726 供应商未返回退改条款"
+        },
+        {
+          "kind": "field",
+          "rule": "FLT-06",
+          "text": "返程退改：ZH9511 供应商未返回退改条款"
+        },
+        {
+          "kind": "field",
+          "rule": "HTL-02",
+          "text": "距办事地点：未取得客户位置或距离字段，无法核验 3km 要求"
+        },
+        {
+          "kind": "field",
+          "rule": "HTL-04",
+          "text": "免费取消：供应商未返回取消政策"
+        }
+      ],
+      "recommendation": {
+        "reasons": [
+          "航班按价格、起飞时段、经停、退改与准点综合排序选出；酒店按价格、距离、星级与取消政策排序。",
+          "路线、日期、预算三项硬约束均满足。",
+          "已核验的 8 项政策字段中无冲突。"
+        ]
+      },
+      "comparison": {
+        "available": true,
+        "reason": "",
+        "pool": {
+          "outbound": 3,
+          "inbound": 3,
+          "hotel": 3,
+          "source_label": "飞猪开放平台实时查询",
+          "note": "",
+          "partial": true,
+          "original": {
+            "outbound": 10,
+            "inbound": 10,
+            "hotel": 9
+          }
+        },
+        "rows": [
+          {
+            "label": "推荐方案",
+            "outbound": {
+              "flight_no": "HU7726",
+              "airline": "新海航|海南航空",
+              "date": "2026-12-04",
+              "depart": "08:55",
+              "arrive": "11:40",
+              "price": 560.0,
+              "stops": false,
+              "refundable": null,
+              "source": "flyai",
+              "fetched_at": "2026-11-24T15:44:04+00:00",
+              "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1Melj4"
+            },
+            "inbound": {
+              "flight_no": "ZH9511",
+              "airline": "深航",
+              "date": "2026-12-06",
+              "depart": "08:35",
+              "arrive": "11:00",
+              "price": 420.0,
+              "stops": false,
+              "refundable": null,
+              "source": "flyai",
+              "fetched_at": "2026-11-24T15:44:04+00:00",
+              "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F315mEP"
+            },
+            "hotel": {
+              "name": "寓见公寓(西丽地铁店)",
+              "address": "新光路105-1号",
+              "checkin": "2026-12-04",
+              "checkout": "2026-12-06",
+              "price": 79.0,
+              "price_lower": 70.0,
+              "price_display": "¥7x",
+              "estimated": true,
+              "star": null,
+              "distance_km": null,
+              "refundable": null,
+              "source": "flyai",
+              "fetched_at": "2026-11-24T15:44:05+00:00",
+              "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4PtJYo"
+            },
+            "cost": {
+              "outbound_price": 560.0,
+              "return_price": 420.0,
+              "flight_total": 980.0,
+              "hotel_price": 79.0,
+              "hotel_total": 158.0,
+              "nights": 2,
+              "local_transport": 0.0,
+              "breakdown": [
+                {
+                  "item": "去程机票",
+                  "detail": "经济舱",
+                  "amount": 560.0
+                },
+                {
+                  "item": "返程机票",
+                  "detail": "经济舱",
+                  "amount": 420.0
+                },
+                {
+                  "item": "酒店住宿",
+                  "detail": "¥79 × 2 晚",
+                  "amount": 158.0
+                }
+              ],
+              "total": 1138.0,
+              "value": 1138.0,
+              "result": 1138.0,
+              "currency": "CNY",
+              "budget": 4000.0,
+              "remaining": 2862.0,
+              "over_budget": false,
+              "budget_used_pct": 28.4
+            },
+            "total": 1138.0,
+            "total_low": 1120.0,
+            "hard": [
+              {
+                "key": "route",
+                "label": "路线",
+                "required": "上海 ⇄ 深圳",
+                "actual": "上海→深圳 / 深圳→上海；酒店城市 深圳",
+                "status": "met",
+                "note": ""
+              },
+              {
+                "key": "dates",
+                "label": "日期",
+                "required": "2026-12-04 去 / 2026-12-06 回",
+                "actual": "航班 2026-12-04 / 2026-12-06；入住 2026-12-04—2026-12-06",
+                "status": "met",
+                "note": ""
+              },
+              {
+                "key": "budget",
+                "label": "预算上限",
+                "required": "≤ ¥4,000",
+                "actual": "¥1,138",
+                "status": "met"
+              }
+            ],
+            "hard_ok": true,
+            "status_label": "满足硬约束",
+            "checks": [
+              {
+                "rule": "FLT-03",
+                "label": "去程单程价上限",
+                "status": "pass",
+                "detail": "HU7726 ¥560 ≤ 1800"
+              },
+              {
+                "rule": "FLT-05",
+                "label": "去程起飞时段",
+                "status": "pass",
+                "detail": "HU7726 08:55"
+              },
+              {
+                "rule": "FLT-04",
+                "label": "去程直飞",
+                "status": "pass",
+                "detail": "HU7726 直飞"
+              },
+              {
+                "rule": "FLT-06",
+                "label": "去程退改",
+                "status": "unverified",
+                "detail": "HU7726 供应商未返回退改条款"
+              },
+              {
+                "rule": "FLT-03",
+                "label": "返程单程价上限",
+                "status": "pass",
+                "detail": "ZH9511 ¥420 ≤ 1800"
+              },
+              {
+                "rule": "FLT-05",
+                "label": "返程起飞时段",
+                "status": "pass",
+                "detail": "ZH9511 08:35"
+              },
+              {
+                "rule": "FLT-04",
+                "label": "返程直飞",
+                "status": "pass",
+                "detail": "ZH9511 直飞"
+              },
+              {
+                "rule": "FLT-06",
+                "label": "返程退改",
+                "status": "unverified",
+                "detail": "ZH9511 供应商未返回退改条款"
+              },
+              {
+                "rule": "HTL-01",
+                "label": "酒店城市标准",
+                "status": "pass",
+                "detail": "¥79/晚（按展示区间上端估算） ≤ 550"
+              },
+              {
+                "rule": "HTL-02",
+                "label": "距办事地点",
+                "status": "unverified",
+                "detail": "未取得客户位置或距离字段，无法核验 3km 要求"
+              },
+              {
+                "rule": "HTL-04",
+                "label": "免费取消",
+                "status": "unverified",
+                "detail": "供应商未返回取消政策"
+              },
+              {
+                "rule": "APV-02",
+                "label": "预算",
+                "status": "pass",
+                "detail": "¥1,138 ≤ ¥4,000"
+              }
+            ],
+            "flags": [],
+            "unverified": [
+              {
+                "rule": "FLT-06",
+                "label": "去程退改",
+                "status": "unverified",
+                "detail": "HU7726 供应商未返回退改条款"
+              },
+              {
+                "rule": "FLT-06",
+                "label": "返程退改",
+                "status": "unverified",
+                "detail": "ZH9511 供应商未返回退改条款"
+              },
+              {
+                "rule": "HTL-02",
+                "label": "距办事地点",
+                "status": "unverified",
+                "detail": "未取得客户位置或距离字段，无法核验 3km 要求"
+              },
+              {
+                "rule": "HTL-04",
+                "label": "免费取消",
+                "status": "unverified",
+                "detail": "供应商未返回取消政策"
+              }
+            ],
+            "delta_vs_recommended": 0.0
+          },
+          {
+            "label": "最低费用候选",
+            "outbound": {
+              "flight_no": "HU7726",
+              "airline": "新海航|海南航空",
+              "date": "2026-12-04",
+              "depart": "08:55",
+              "arrive": "11:40",
+              "price": 560.0,
+              "stops": false,
+              "refundable": null,
+              "source": "flyai",
+              "fetched_at": "2026-11-24T15:44:04+00:00",
+              "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1Melj4"
+            },
+            "inbound": {
+              "flight_no": "Y87565",
+              "airline": "新海航|金鹏航空",
+              "date": "2026-12-06",
+              "depart": "06:40",
+              "arrive": "09:00",
+              "price": 330.0,
+              "stops": false,
+              "refundable": null,
+              "source": "flyai",
+              "fetched_at": "2026-11-24T15:44:04+00:00",
+              "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F3rfkh7"
+            },
+            "hotel": {
+              "name": "寓见公寓(西丽地铁店)",
+              "address": "新光路105-1号",
+              "checkin": "2026-12-04",
+              "checkout": "2026-12-06",
+              "price": 79.0,
+              "price_lower": 70.0,
+              "price_display": "¥7x",
+              "estimated": true,
+              "star": null,
+              "distance_km": null,
+              "refundable": null,
+              "source": "flyai",
+              "fetched_at": "2026-11-24T15:44:05+00:00",
+              "quote_url": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4PtJYo"
+            },
+            "cost": {
+              "outbound_price": 560.0,
+              "return_price": 330.0,
+              "flight_total": 890.0,
+              "hotel_price": 79.0,
+              "hotel_total": 158.0,
+              "nights": 2,
+              "local_transport": 0.0,
+              "breakdown": [
+                {
+                  "item": "去程机票",
+                  "detail": "经济舱",
+                  "amount": 560.0
+                },
+                {
+                  "item": "返程机票",
+                  "detail": "经济舱",
+                  "amount": 330.0
+                },
+                {
+                  "item": "酒店住宿",
+                  "detail": "¥79 × 2 晚",
+                  "amount": 158.0
+                }
+              ],
+              "total": 1048.0,
+              "value": 1048.0,
+              "result": 1048.0,
+              "currency": "CNY",
+              "budget": 4000.0,
+              "remaining": 2952.0,
+              "over_budget": false,
+              "budget_used_pct": 26.2
+            },
+            "total": 1048.0,
+            "total_low": 1030.0,
+            "hard": [
+              {
+                "key": "route",
+                "label": "路线",
+                "required": "上海 ⇄ 深圳",
+                "actual": "上海→深圳 / 深圳→上海；酒店城市 深圳",
+                "status": "met",
+                "note": ""
+              },
+              {
+                "key": "dates",
+                "label": "日期",
+                "required": "2026-12-04 去 / 2026-12-06 回",
+                "actual": "航班 2026-12-04 / 2026-12-06；入住 2026-12-04—2026-12-06",
+                "status": "met",
+                "note": ""
+              },
+              {
+                "key": "budget",
+                "label": "预算上限",
+                "required": "≤ ¥4,000",
+                "actual": "¥1,048",
+                "status": "met"
+              }
+            ],
+            "hard_ok": true,
+            "status_label": "满足硬约束",
+            "checks": [
+              {
+                "rule": "FLT-03",
+                "label": "去程单程价上限",
+                "status": "pass",
+                "detail": "HU7726 ¥560 ≤ 1800"
+              },
+              {
+                "rule": "FLT-05",
+                "label": "去程起飞时段",
+                "status": "pass",
+                "detail": "HU7726 08:55"
+              },
+              {
+                "rule": "FLT-04",
+                "label": "去程直飞",
+                "status": "pass",
+                "detail": "HU7726 直飞"
+              },
+              {
+                "rule": "FLT-06",
+                "label": "去程退改",
+                "status": "unverified",
+                "detail": "HU7726 供应商未返回退改条款"
+              },
+              {
+                "rule": "FLT-03",
+                "label": "返程单程价上限",
+                "status": "pass",
+                "detail": "Y87565 ¥330 ≤ 1800"
+              },
+              {
+                "rule": "FLT-05",
+                "label": "返程起飞时段",
+                "status": "flag",
+                "detail": "Y87565 06:40 起飞，不在 07:00–21:00"
+              },
+              {
+                "rule": "FLT-04",
+                "label": "返程直飞",
+                "status": "pass",
+                "detail": "Y87565 直飞"
+              },
+              {
+                "rule": "FLT-06",
+                "label": "返程退改",
+                "status": "unverified",
+                "detail": "Y87565 供应商未返回退改条款"
+              },
+              {
+                "rule": "HTL-01",
+                "label": "酒店城市标准",
+                "status": "pass",
+                "detail": "¥79/晚（按展示区间上端估算） ≤ 550"
+              },
+              {
+                "rule": "HTL-02",
+                "label": "距办事地点",
+                "status": "unverified",
+                "detail": "未取得客户位置或距离字段，无法核验 3km 要求"
+              },
+              {
+                "rule": "HTL-04",
+                "label": "免费取消",
+                "status": "unverified",
+                "detail": "供应商未返回取消政策"
+              },
+              {
+                "rule": "APV-02",
+                "label": "预算",
+                "status": "pass",
+                "detail": "¥1,048 ≤ ¥4,000"
+              }
+            ],
+            "flags": [
+              {
+                "rule": "FLT-05",
+                "label": "返程起飞时段",
+                "status": "flag",
+                "detail": "Y87565 06:40 起飞，不在 07:00–21:00"
+              }
+            ],
+            "unverified": [
+              {
+                "rule": "FLT-06",
+                "label": "去程退改",
+                "status": "unverified",
+                "detail": "HU7726 供应商未返回退改条款"
+              },
+              {
+                "rule": "FLT-06",
+                "label": "返程退改",
+                "status": "unverified",
+                "detail": "Y87565 供应商未返回退改条款"
+              },
+              {
+                "rule": "HTL-02",
+                "label": "距办事地点",
+                "status": "unverified",
+                "detail": "未取得客户位置或距离字段，无法核验 3km 要求"
+              },
+              {
+                "rule": "HTL-04",
+                "label": "免费取消",
+                "status": "unverified",
+                "detail": "供应商未返回取消政策"
+              }
+            ],
+            "delta_vs_recommended": -90.0
+          }
+        ],
+        "tradeoffs": [
+          "最低费用候选比推荐方案少 ¥90，但引入：[FLT-05] Y87565 06:40 起飞，不在 07:00–21:00。"
+        ],
+        "same_as_recommended": false
+      },
+      "boundaries": [],
+      "approvals": [
+        {
+          "approval_id": "ap-1795535045244-1",
+          "step_id": "s7",
+          "action": "确认飞猪差旅报价方案",
+          "detail": "去程 新海航|海南航空HU7726 2026-12-04 08:55 ¥560；返程 深航ZH9511 2026-12-06 08:35 ¥420；寓见公寓(西丽地铁店) ¥79/晚（展示价区间上端，估算） × 2 晚；合计 ¥1,138",
+          "amount": 1138.0,
+          "risk": 2,
+          "created_at": "2026-11-24T23:44:05",
+          "status": "approved",
+          "note": "微信小程序确认方案",
+          "channel": "miniprogram-http-simulated"
+        }
+      ],
+      "summary_text": "【差旅审批申请】路线 上海⇄深圳 · 事由 客户拜访\n行程：2026-12-04 至 2026-12-06（2 晚）\n预算结论：预算内 · 0 项需标注 · 4 项待核。测算 ¥1,138 ≤ 预算 ¥4,000，剩余 ¥2,862。\n硬约束：路线✓  日期✓  预算上限✓\n方案：去程 HU7726 2026-12-04 08:55 ¥560；返程 ZH9511 2026-12-06 08:35 ¥420；住宿 寓见公寓(西丽地铁店)（展示 ¥7x，按 ¥79/晚估算）× 2 晚\n费用测算：预算按上限 ¥1,138 计（酒店遮盖价取展示区间上端；按区间下端约 ¥1,120），口径：机票展示价 + 酒店单价 × 晚数\n报价来源：飞猪开放平台实时查询，查询时间 2026-11-24 23:44（北京时间）\n政策：已核验 8 项（通过 8、需标注 0），待核 4 项\n同批对照：最低费用候选比推荐方案少 ¥90，但引入：[FLT-05] Y87565 06:40 起飞，不在 07:00–21:00。\n待复核：酒店展示价 ¥7x 被遮盖，预算按 ¥79/晚 保守估算；结算价、房型与税费需在供应商页面复核；去程退改：HU7726 供应商未返回退改条款；返程退改：ZH9511 供应商未返回退改条款；距办事地点：未取得客户位置或距离字段，无法核验 3km 要求；免费取消：供应商未返回取消政策。\n审批记录：已批准（2026-11-24T23:44:05，ap-1795535045244-1），备注：微信小程序确认方案\n运行 ID：20261124-234138-696\n规划：书生超时，规则规划接管",
+      "replay": {
+        "source_run_id": "20261124-234138-696",
+        "source_dir": "evidence/20261124-234138-696",
+        "label": "书生超时 · 规则回退（11-24）",
+        "planner": "rule",
+        "planner_label": "书生超时，规则规划接管",
+        "models": [
+          "intern-s2",
+          "qwen3.8-27b"
+        ],
+        "pool_mode": "部分候选池",
+        "approval_channel": "小程序审批",
+        "note": ""
+      }
+    }
+  },
+  "narrative": "## 结论\n- 路线 上海⇄深圳，事由 客户拜访，2026-12-04 至 2026-12-06（2 晚）。\n- 预算结论：预算内 · 0 项需标注 · 4 项待核。测算 ¥1,138 ≤ 预算 ¥4,000，剩余 ¥2,862。\n- 测算按酒店展示区间上端计为 ¥1,138，按区间下端约 ¥1,120。\n- 审批记录：已批准。\n\n## 关键决策\n- 去程 HU7726 2026-12-04 08:55 ¥560；返程 ZH9511 2026-12-06 08:35 ¥420。\n- 住宿 寓见公寓(西丽地铁店)（展示 ¥7x，按 ¥79/晚估算）× 2 晚。\n- 报价来源：飞猪开放平台实时查询。\n- 最低费用候选比推荐方案少 ¥90，但引入：[FLT-05] Y87565 06:40 起飞，不在 07:00–21:00。\n\n## 风险与建议\n- 政策：已核验 8 项（通过 8、需标注 0），待核 4 项。\n- 酒店展示价 ¥7x 被遮盖，预算按 ¥79/晚 保守估算；结算价、房型与税费需在供应商页面复核。\n- 去程退改：HU7726 供应商未返回退改条款\n- 返程退改：ZH9511 供应商未返回退改条款\n- 距办事地点：未取得客户位置或距离字段，无法核验 3km 要求",
+  "metrics": {
+    "duration_ms": 211045,
+    "steps_total": 7,
+    "steps_ok": 7,
+    "steps_degraded": 0,
+    "steps_failed": 0,
+    "steps_skipped": 0,
+    "replans": 0,
+    "retries": 0,
+    "tool_calls": 7,
+    "parallel_rounds": 1,
+    "optimizations": 0,
+    "repairs": 0,
+    "agent_turns": 0,
+    "warnings": 0,
+    "llm": {
+      "calls": 8,
+      "errors": 4,
+      "retries": 4,
+      "prompt_tokens": 4824,
+      "completion_tokens": 906,
+      "reasoning_tokens": 0,
+      "total_tokens": 5730,
+      "latency_ms": 205642,
+      "avg_latency_ms": 25705,
+      "by_role": {
+        "intake": {
+          "calls": 1,
+          "prompt_tokens": 420,
+          "completion_tokens": 166,
+          "latency_ms": 25095
+        },
+        "planner": {
+          "calls": 3,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "latency_ms": 105177
+        },
+        "critic": {
+          "calls": 1,
+          "prompt_tokens": 1390,
+          "completion_tokens": 159,
+          "latency_ms": 12728
+        },
+        "verifier": {
+          "calls": 2,
+          "prompt_tokens": 1343,
+          "completion_tokens": 316,
+          "latency_ms": 47452
+        },
+        "narrator": {
+          "calls": 1,
+          "prompt_tokens": 1671,
+          "completion_tokens": 265,
+          "latency_ms": 15190
+        }
+      },
+      "by_model": {
+        "qwen3.8-27b": {
+          "calls": 5,
+          "prompt_tokens": 4824,
+          "completion_tokens": 906,
+          "latency_ms": 100465
+        },
+        "intern-s2": {
+          "calls": 3,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "latency_ms": 105177
+        }
+      }
+    },
+    "stages": [
+      {
+        "name": "intake",
+        "label": "解析目标",
+        "status": "ok",
+        "duration_ms": 25100
+      },
+      {
+        "name": "plan",
+        "label": "DAG 规划",
+        "status": "ok",
+        "duration_ms": 106994
+      },
+      {
+        "name": "critique",
+        "label": "计划审查",
+        "status": "ok",
+        "duration_ms": 12729
+      },
+      {
+        "name": "execute",
+        "label": "并行执行 DAG",
+        "status": "ok",
+        "duration_ms": 2967
+      },
+      {
+        "name": "verify",
+        "label": "结果验收",
+        "status": "ok",
+        "duration_ms": 48059
+      },
+      {
+        "name": "narrate",
+        "label": "生成结论",
+        "status": "ok",
+        "duration_ms": 15191
+      },
+      {
+        "name": "memory",
+        "label": "记忆沉淀",
+        "status": "skipped",
+        "duration_ms": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "plan": "plan.json",
+    "trace": "trace.jsonl",
+    "report": "report.md",
+    "result": "result.json"
+  },
+  "step_results": {
+    "s1": "{\"query\": \"机票 酒店 预算 审批 红眼\", \"category\": null, \"clauses\": [{\"id\": \"APV-02\", \"section\": \"审批\", \"title\": \"审批\", \"text\": \"预算超支、政策例外、红眼航班、远距离酒店，必须在提交前显式标注。\", \"score\": 3.633, \"tags\": [\"审批\"], \"citation\": \"[APV-02] 审批：预算超支、政策例外、红眼航班、远距离酒店，必须在提交前显式标注。\"}, {\"id\": \"APV-01\", \"section\": \"审批\", \"title\": \"审批\", \"text\": \"单次差旅总费用（往返交通 + 住宿）超过 3000 元，需部门负责人审批。\", \"score\": 2.408, \"tags\": [\"审批\"], \"citation\": \"[APV-01] 审批：单次差旅总费用（往返交通 + 住宿）超过 3000 元，需部门负责人审批。\"}, {\"id\": \"FLT-03\", \"section\": \"机票\", \"title\": \"价格上限\", \"text\": \"单程机票价格不超过 1800 元；超过需部门负责人事前审批。\", \"score\": 2.017, \"tags\": [\"机票\", \"价格上限\"], \"citation\": \"[FLT-03] 价格上限：单程机票价格不超过 1800 元；超过需部门负责人事前审批。\"}, {\"id\": \"FLT-05\", \"section\": \"机票\", \"title\": \"价格上限\", \"text\": \"优先选择 07:00–21:00 起飞的航班，避免红眼航班与深夜到达。\", \"score\": 2.017, \"tags\": [\"机票\", \"价格上限\"], \"citation\": \"[FLT-05] 价格上限：优先选择 07:00–21:00 起飞的航班，避免红眼航班与深夜到达。\"}], \"count\": 4, \"total_clauses\": 16, \"rules\": {\"flight_max\": 1800, \"hotel_max_default\": 600, \"hotel_max_south\": 550, \"hotel_distance_max\": 3.0, \"nights_without_note\": 3, \"approval_threshold\": 3000, \"local_transport_max\": 200, \"red_eye_start\": 21, \"red_eye_end\": 7}, \"source\": \"data/policy.md\"}",
+    "s2": "{\"origin\": \"上海\", \"destination\": \"深圳\", \"date\": \"2026-12-04\", \"options\": [{\"origin\": \"上海\", \"destination\": \"深圳\", \"date\": \"2026-12-04\", \"flight_no\": \"HU7726\", \"airline\": \"新海航|海南航空\", \"depart\": \"08:55\", \"arrive\": \"11:40\", \"depart_airport\": \"浦东国际机场\", \"arrive_airport\": \"宝安国际机场\", \"arrive_next_day\": false, \"stops\": false, \"cabin\": \"经济舱\", \"price\": 560.0, \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:04+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1Melj4\"}, {\"origin\": \"上海\", \"destination\": \"深圳\", \"date\": \"2026-12-04\", \"flight_no\": \"Y87566\", \"airline\": \"新海航|金鹏航空\", \"depart\": \"10:30\", \"arrive\": \"13:00\", \"depart_airport\": \"浦东国际机场\", \"arrive_airport\": \"宝安国际机场\", \"arrive_next_day\": false, \"stops\": false, \"cabin\": \"经济舱\", \"price\": 600.0, \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:04+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F3OV2xw\"}, {\"origin\": \"上海\", \"destination\": \"深圳\", \"date\": \"2026-12-04\", \"flight_no\": \"MU5331\", \"airline\": \"东航\", \"depart\": \"09:00\", \"arrive\": \"11:40\", \"depart_airport\": \"浦东国际机场\", \"arrive_airport\": \"宝安国际机场\", \"arrive_next_day\": false, \"stops\": false, \"cabin\": \"经济舱\", \"price\": 618.0, \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:04+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0rIzkh\"}, {\"origin\": \"上海\", \"destination\": \"深圳\", \"date\": \"2…",
+    "s3": "{\"origin\": \"深圳\", \"destination\": \"上海\", \"date\": \"2026-12-06\", \"options\": [{\"origin\": \"深圳\", \"destination\": \"上海\", \"date\": \"2026-12-06\", \"flight_no\": \"Y87565\", \"airline\": \"新海航|金鹏航空\", \"depart\": \"06:40\", \"arrive\": \"09:00\", \"depart_airport\": \"宝安国际机场\", \"arrive_airport\": \"浦东国际机场\", \"arrive_next_day\": false, \"stops\": false, \"cabin\": \"经济舱\", \"price\": 330.0, \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:04+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F3rfkh7\"}, {\"origin\": \"深圳\", \"destination\": \"上海\", \"date\": \"2026-12-06\", \"flight_no\": \"ZH9511\", \"airline\": \"深航\", \"depart\": \"08:35\", \"arrive\": \"11:00\", \"depart_airport\": \"宝安国际机场\", \"arrive_airport\": \"浦东国际机场\", \"arrive_next_day\": false, \"stops\": false, \"cabin\": \"经济舱\", \"price\": 420.0, \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:04+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F315mEP\"}, {\"origin\": \"深圳\", \"destination\": \"上海\", \"date\": \"2026-12-06\", \"flight_no\": \"CZ3568\", \"airline\": \"南航\", \"depart\": \"06:30\", \"arrive\": \"08:55\", \"depart_airport\": \"宝安国际机场\", \"arrive_airport\": \"虹桥国际机场\", \"arrive_next_day\": false, \"stops\": false, \"cabin\": \"经济舱\", \"price\": 430.0, \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:04+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2wf3BO\"}, {\"origin\": \"深圳\", \"destination\": \"上海\", \"date\": \"2026-12…",
+    "s4": "{\"city\": \"深圳\", \"checkin\": \"2026-12-04\", \"checkout\": \"2026-12-06\", \"nights\": 2, \"options\": [{\"name\": \"寓见公寓(西丽地铁店)\", \"city\": \"深圳\", \"address\": \"新光路105-1号\", \"checkin\": \"2026-12-04\", \"checkout\": \"2026-12-06\", \"nights\": 2, \"price\": 79.0, \"total\": 158.0, \"price_lower\": 70.0, \"price_display\": \"¥7x\", \"price_is_range\": true, \"star_label\": \"经济型\", \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:05+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4PtJYo\"}, {\"name\": \"深圳KK电竞酒店(深圳宝安机场店)\", \"city\": \"深圳\", \"address\": \"深圳市宝安区西乡街道南昌社区南昌一队沙边新工业区1号2-3楼\", \"checkin\": \"2026-12-04\", \"checkout\": \"2026-12-06\", \"nights\": 2, \"price\": 199.0, \"total\": 398.0, \"price_lower\": 100.0, \"price_display\": \"¥1xx\", \"price_is_range\": true, \"star_label\": \"经济型\", \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:05+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2FcvfT\"}, {\"name\": \"潮漫酒店（宝安前海大仟里西乡地铁站店）\", \"city\": \"深圳\", \"address\": \"广东省深圳市宝安区西乡街道宝源路245号\", \"checkin\": \"2026-12-04\", \"checkout\": \"2026-12-06\", \"nights\": 2, \"price\": 199.0, \"total\": 398.0, \"price_lower\": 100.0, \"price_display\": \"¥1xx\", \"price_is_range\": true, \"star_label\": \"舒适型\", \"currency\": \"CNY\", \"source\": \"flyai\", \"fetched_at\": \"2026-11-24T15:44:05+00:00\", \"quote_url\": \"https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1R49eK\"}, {\"name\": \"巴菲酒店(深圳松岗中学店)\", \"city\": \"深圳\", \"address\": \"…",
+    "s5": "{\"outbound_price\": 560.0, \"return_price\": 420.0, \"flight_total\": 980.0, \"hotel_price\": 79.0, \"hotel_total\": 158.0, \"nights\": 2, \"local_transport\": 0.0, \"breakdown\": [{\"item\": \"去程机票\", \"detail\": \"经济舱\", \"amount\": 560.0}, {\"item\": \"返程机票\", \"detail\": \"经济舱\", \"amount\": 420.0}, {\"item\": \"酒店住宿\", \"detail\": \"¥79 × 2 晚\", \"amount\": 158.0}], \"total\": 1138.0, \"value\": 1138.0, \"result\": 1138.0, \"currency\": \"CNY\", \"budget\": 4000.0, \"remaining\": 2862.0, \"over_budget\": false, \"budget_used_pct\": 28.4}",
+    "s6": "{\"markdown\": \"# 深圳客户拜访 · 差旅方案\\n\\n> 2026-12-04 → 2026-12-06 · 2 晚 · 预算 ¥4,000\\n\\n## 行程总览\\n\\n- **目标**：安排 2026-12-04 上海到深圳客户拜访，2026-12-06 返回，预算 4000 元，优先直飞。\\n- **路线**：上海 → 深圳（往返）\\n- **入住**：寓见公寓(西丽地铁店)，2026-12-04 至 2026-12-06，2 晚\\n- **合规评分**：100/100\\n\\n## 交通\\n\\n| 航段 | 日期 | 航班 | 时间 | 价格 |\\n|---|---|---|---|---|\\n| 去程 | 2026-12-04 | 新海航|海南航空 HU7726 | 08:55–11:40 | ¥560 |\\n| 返程 | 2026-12-06 | 深航 ZH9511 | 08:35–11:00 | ¥420 |\\n\\n## 住宿\\n\\n- **寓见公寓(西丽地铁店)**（经济型）\\n- 地址：新光路105-1号；距客户地点、免费取消和早餐待核实。\\n- 飞猪展示价：¥7x；预算测算按 ¥79/晚 × 2 晚。\\n\\n## 费用明细\\n\\n| 项目 | 说明 | 金额 |\\n|---|---|---|\\n| 去程机票 | 经济舱 | ¥560 |\\n| 返程机票 | 经济舱 | ¥420 |\\n| 酒店住宿 | ¥79 × 2 晚 | ¥158 |\\n| **合计** | 往返交通 + 住宿 | **¥1,138** |\\n\\n- 预算 ¥4,000，预算内；剩余 ¥2,862\\n\\n## 政策依据\\n\\n- [APV-02] 预算超支、政策例外、红眼航班、远距离酒店，必须在提交前显式标注。\\n- [APV-01] 单次差旅总费用（往返交通 + 住宿）超过 3000 元，需部门负责人审批。\\n- [FLT-03] 单程机票价格不超过 1800 元；超过需部门负责人事前审批。\\n- [FLT-05] 优先选择 07:00–21:00 起飞的航班，避免红眼航班与深夜到达。\\n\\n## 合规检查\\n\\n- 结论：通过（评分 100/100）\\n- ✅ 未发现政策冲突\\n\\n## 待确认\\n\\n- 审批仅记录对行程方案的确认，织序不会提交订单或付款。\\n- 航班与酒店来自飞猪实时查询；酒店遮盖价按展示区间上端估算。\\n- 展示价、库存和退改条款均需在供应商订单页复核。政策校验仅覆盖已取得字段。\\n- 去程查询时间：2026-11-24T15:44:04+00:00，[查看飞猪报价页](https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1Melj4)\\n- 返程查询时间：2026-11-24T15:44:04+00:00，[查看飞猪报价页](https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F315mEP)\\n- 住宿查询时间：2026-11-24T15:44:05+00:00，[查看飞猪报价页](https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4PtJYo)\\n\", \"summary\": \"去程…",
+    "s7": "{\"approved\": true, \"status\": \"approved\", \"action\": \"预订往返航班与酒店\", \"amount\": 1138.0, \"detail\": \"去程 新海航|海南航空HU7726 2026-12-04 08:55 ¥560；返程 深航ZH9511 2026-12-06 08:35 ¥420；寓见公寓(西丽地铁店) ¥79/晚（展示价区间上端，估算） × 2 晚；合计 ¥1,138\", \"note\": \"由织序的审批闸门放行；工具本身不会自动下单或付款。\"}"
+  },
+  "memory_updates": [],
+  "trace_count": 78,
+  "report": "# 差旅审批报告 · 路线 上海⇄深圳 · 事由 客户拜访\n\n## 审批概览\n\n**预算内 · 0 项需标注 · 4 项待核** — 测算 ¥1,138 ≤ 预算 ¥4,000，剩余 ¥2,862。\n\n| 硬约束 | 要求 | 方案 | 状态 |\n|---|---|---|---|\n| 路线 | 上海 ⇄ 深圳 | 上海→深圳 / 深圳→上海；酒店城市 深圳 | ✓ |\n| 日期 | 2026-12-04 去 / 2026-12-06 回 | 航班 2026-12-04 / 2026-12-06；入住 2026-12-04—2026-12-06 | ✓ |\n| 预算上限 | ≤ ¥4,000 | ¥1,138 | ✓ |\n\n| 费用项 | 对象 | 展示价 | 计入金额 | 来源 |\n|---|---|---|---|---|\n| 去程机票 | 新海航/海南航空 HU7726 | ¥560 | ¥560 | 飞猪开放平台实时查询 |\n| 返程机票 | 深航 ZH9511 | ¥420 | ¥420 | 飞猪开放平台实时查询 |\n| 酒店住宿 | 寓见公寓(西丽地铁店) | ¥7x | ¥158（估算） | 飞猪开放平台实时查询 |\n| **合计** | | | **¥1,138** | compute_trip_cost(去程 + 返程 + 酒店单价 × 晚数)，与运行中的费用步骤同一函数 |\n\n- 估算口径：供应商展示 ¥7x（数字被遮盖），按区间上端 ¥79/晚 测算；区间下端 ¥70/晚\n- 政策核验：已核验 8 项（通过 8、需标注 0），待核 4 项。\n\n### 同批候选对照\n\n候选池：去程 3、返程 3、酒店 3，来源 飞猪开放平台实时查询。\n\n| 方案 | 去程 | 返程 | 住宿 | 测算 | 差额 | 状态 | 需标注 | 待核 |\n|---|---|---|---|---|---|---|---|---|\n| 推荐方案 | HU7726 2026-12-04 08:55 ¥560 | ZH9511 2026-12-06 08:35 ¥420 | 寓见公寓(西丽地铁店)（展示 ¥7x，按 ¥79/晚估算）× 2 晚 | ¥1,138 | — | 满足硬约束 | 0 | 4 |\n| 最低费用候选 | HU7726 2026-12-04 08:55 ¥560 | Y87565 2026-12-06 06:40 ¥330 | 寓见公寓(西丽地铁店)（展示 ¥7x，按 ¥79/晚估算）× 2 晚 | ¥1,048 | −¥90 | 满足硬约束 | 1 | 4 |\n\n- 最低费用候选比推荐方案少 ¥90，但引入：[FLT-05] Y87565 06:40 起飞，不在 07:00–21:00。\n\n### 待复核\n\n- 酒店展示价 ¥7x 被遮盖，预算按 ¥79/晚 保守估算；结算价、房型与税费需在供应商页面复核。\n- 去程退改：HU7726 供应商未返回退改条款\n- 返程退改：ZH9511 供应商未返回退改条款\n- 距办事地点：未取得客户位置或距离字段，无法核验 3km 要求\n- 免费取消：供应商未返回取消政策\n\n### 审批记录\n\n- 已批准 · ap-1795535045244-1 · 2026-11-24T23:44:05 · 备注：微信小程序确认方案\n\n\n## 摘要\n\n## 结论\n- 路线 上海⇄深圳，事由 客户拜访，2026-12-04 至 2026-12-06（2 晚）。\n- 预算结论：预算内 · 0 项需标注 · 4 项待核。测算 ¥1,138 ≤ 预算 ¥4,000，剩余 ¥2,862。\n- 测算按酒店展示区间上端计为 ¥1,138，按区间下端约 ¥1,120。\n- 审批记录：已批准。\n\n## 关键决策\n- 去程 HU7726 2026-12-04 08:55 ¥560；返程 ZH9511 2026-12-06 08:35 ¥420。\n- 住宿 寓见公寓(西丽地铁店)（展示 ¥7x，按 ¥79/晚估算）× 2 晚。\n- 报价来源：飞猪开放平台实时查询。\n- 最低费用候选比推荐方案少 ¥90，但引入：[FLT-05] Y87565 06:40 起飞，不在 07:00–21:00。\n\n## 风险与建议\n- 政策：已核验 8 项（通过 8、需标注 0），待核 4 项。\n- 酒店展示价 ¥7x 被遮盖，预算按 ¥79/晚 保守估算；结算价、房型与税费需在供应商页面复核。\n- 去程退改：HU7726 供应商未返回退改条款\n- 返程退改：ZH9511 供应商未返回退改条款\n- 距办事地点：未取得客户位置或距离字段，无法核验 3km 要求",
+  "replay_of": "20261124-234138-696",
+  "read_only": true,
+  "evidence_label": "书生超时 · 规则回退（11-24）",
+  "original_narrative": "## 结论\n方案总费用 1138 元，远低于 4000 元预算，符合直飞偏好。\n审批记录显示该方案已获人工批准，状态为“approved”。\n合规性检查得分 100 分，无违规项或警告。\n\n## 关键决策\n去程选用海南航空 HU7726，12 月 4 日 08:55 起飞，票价 560 元。\n返程选用深圳航空 ZH9511，12 月 6 日 08:35 起飞，票价 420 元。\n住宿选择寓见公寓(西丽地铁店)，单价 79 元/晚，共 2 晚，合计 158 元。\n所有机票均为经济舱，满足单人出行及默认舱位假设。\n\n## 风险与建议\n酒店价格为估算值，实际结算可能略有波动，建议预订前确认。\n当前无已知风险项，但需关注航班时刻变动对拜访日程的影响。\n建议提前确认酒店入住政策，确保与差旅报销标准一致。\n保持与供应商沟通，以锁定最终价格并获取正式发票。",
+  "narrative_guard": [
+    "摘要写「合规性检查得分 100」「无违规」，但审批卡有需标注/待核项",
+    "摘要把酒店 ¥79 写成确定价，实为遮盖价估算"
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "run_id": "20261126-201242-094",
+    "ts": "2026-11-26T20:22:42",
+    "goal": "帮我安排 2026-10-28 上海到深圳的客户拜访，10-30 返回，预算 3000 元，偏好早班机",
+    "origin": "上海",
+    "destination": "深圳",
+    "depart": "2026-10-28",
+    "return_date": "2026-10-30",
+    "budget": 3000,
+    "total": 2960.0,
+    "status": "denied",
+    "mode": "dag",
+    "warnings": [],
+    "replans": 0,
+    "duration_ms": 600184,
+    "outbound_flight": "MU5331",
+    "inbound_flight": "MU5332",
+    "hotel": "深圳南山智选假日酒店",
+    "compliance_score": 100
+  }
+]
