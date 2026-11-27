@@ -1,0 +1,223 @@
+.ss-root { color: var(--text); }
+.ss-em { color: var(--accent); }
+.ss-head .kicker { margin-bottom: 14px; }
+.ss-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.ss-title { font-size: 72px; margin: 0; }
+.ss-tag { font-size: 13px; letter-spacing: 0.14em; color: var(--text-faint); }
+
+/* 换工具 */
+.ss-swap {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  gap: 30px;
+  align-items: center;
+}
+.ss-swap-col { display: grid; gap: 12px; align-content: start; }
+.ss-tool {
+  padding: 16px 20px;
+  border: var(--rule-w) var(--rule-style) var(--rule);
+  font-family: var(--font-mono);
+  font-size: 21px;
+  animation: ss-tool-in 500ms var(--ease-expo) both;
+  animation-delay: calc(var(--i) * 100ms);
+}
+@keyframes ss-tool-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.ss-tool.is-old { color: var(--text-faint); text-decoration: line-through; }
+.ss-tool.is-new { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.ss-swap-arrow { text-align: center; font-size: 32px; color: var(--accent); }
+.ss-swap-note {
+  margin-top: 18px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--text-mute);
+}
+
+/* 流水线 */
+.ss-pipe {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  align-items: center;
+  position: relative;
+  padding: 0 40px;
+}
+.ss-pipe-rail {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 50%;
+  height: 0;
+  border-top: 2px solid var(--accent);
+  opacity: 0.35;
+  z-index: -1;
+}
+.ss-pipe-node {
+  background: var(--surface-2);
+  border: 1.5px solid var(--accent);
+  padding: 40px 30px;
+  text-align: center;
+  animation: ss-node-in 620ms var(--ease-overshoot) both;
+  animation-delay: calc(var(--i) * 160ms);
+}
+@keyframes ss-node-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ss-pipe-k { font-size: 46px; color: var(--accent); }
+.ss-pipe-v { margin-top: 14px; font-size: 15px; color: var(--text-mute); letter-spacing: 0.04em; }
+
+/* 数据集 */
+.ss-data {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1100px;
+}
+.ss-data-row {
+  display: flex;
+  align-items: baseline;
+  gap: 30px;
+  padding: 24px 0;
+  border-bottom: var(--rule-w) var(--rule-style) var(--rule);
+}
+.ss-data-row:first-child { border-top: 2px solid var(--text); }
+.ss-data-k { width: 130px; font-size: 13px; letter-spacing: 0.16em; color: var(--text-faint); }
+.ss-data-v { font-size: 104px; color: var(--accent); }
+.ss-data-note { font-size: 20px; color: var(--text-mute); }
+.ss-data-path { font-size: 22px; color: var(--text-2); }
+
+/* 数字 */
+.ss-nums {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.ss-num {
+  border-top: 2px solid var(--accent);
+  padding-top: 26px;
+  animation: ss-num-in 700ms var(--ease-expo) both;
+}
+@keyframes ss-num-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ss-num--dim { opacity: 0.45; }
+.ss-num-v { font-size: 186px; line-height: 1; color: var(--accent); }
+.ss-num-k { margin-top: 20px; font-size: 26px; color: var(--text-2); }
+.ss-nums--three {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  align-items: start;
+  padding-top: 60px;
+}
+.ss-nums--three .ss-num-v { font-size: 130px; }
+.ss-nums-badge {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 30px;
+  margin-top: 70px;
+  padding-top: 24px;
+  border-top: var(--rule-w) var(--rule-style) var(--rule);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: var(--text-mute);
+}
+
+/* 注入 */
+.ss-inject {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1400px;
+}
+.ss-inject-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--text);
+}
+.ss-inject-state { font-size: 13px; letter-spacing: 0.16em; color: var(--accent); }
+.ss-inject-state--blocked { color: var(--accent); }
+.ss-inject-body {
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-top: 46px;
+}
+.ss-inject-num { display: flex; flex-direction: column; gap: 12px; }
+.ss-inject-num .hero-num { font-size: 146px; line-height: 1; }
+.ss-inject-num--right { align-items: flex-end; }
+.ss-inject-wrong { font-size: 13px; letter-spacing: 0.14em; color: var(--text-faint); }
+.ss-inject-vs { text-align: center; font-size: 30px; color: var(--text-faint); }
+.ss-inject-verdict {
+  margin-top: 52px;
+  font-size: 46px;
+  color: var(--accent);
+}
+.ss-inject-verdict--plain { color: var(--text-2); }
+.ss-inject-published {
+  font-size: 76px;
+  line-height: 1;
+  color: var(--text);
+}
+
+/* 协议 */
+.ss-proto {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  align-items: center;
+}
+.ss-proto-card {
+  border: 1.5px solid var(--accent);
+  padding: 48px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: ss-node-in 620ms var(--ease-overshoot) both;
+  animation-delay: calc(var(--i) * 160ms);
+}
+.ss-proto-k { font-size: 15px; letter-spacing: 0.18em; color: var(--accent); }
+.ss-proto-v { font-size: 46px; }
+
+.ss-proto-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ss-proto-line {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 26px;
+  align-items: baseline;
+  padding: 28px 0;
+  border-bottom: var(--rule-w) var(--rule-style) var(--rule);
+  font-size: 30px;
+  color: var(--text-2);
+  animation: ss-tool-in 520ms var(--ease-expo) both;
+}
+.ss-proto-line:first-child { border-top: var(--rule-w) var(--rule-style) var(--rule); }
+.ss-proto-key { font-size: 15px; letter-spacing: 0.16em; color: var(--accent); }
+.ss-proto-foot {
+  margin-top: 30px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--text-mute);
+}

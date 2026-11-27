@@ -1,0 +1,258 @@
+.ab-root { color: var(--text); }
+.ab-em { color: var(--accent); }
+.ab-head .kicker { margin-bottom: 14px; }
+.ab-title { font-size: 72px; margin: 0; }
+
+/* 问题 */
+.ab-question {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.ab-q-mark {
+  font-size: 150px;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.85;
+}
+.ab-q-text { font-size: 52px; margin-top: 20px; }
+.ab-q-sub {
+  margin-top: 28px;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--text-mute);
+}
+
+/* 开关 */
+.ab-switch {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.ab-switch-card { width: 1060px; padding: 42px 48px; }
+.ab-switch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 20px;
+  border-bottom: var(--rule-w) var(--rule-style) var(--rule);
+}
+.ab-switch-note { font-size: 13px; color: var(--text-faint); letter-spacing: 0.1em; }
+.ab-switch-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 90px 60px;
+  gap: 20px;
+  align-items: center;
+  padding: 24px 0;
+  border-bottom: var(--rule-w) var(--rule-style) var(--rule);
+  animation: ab-row-in 520ms var(--ease-expo) both;
+  animation-delay: calc(var(--i) * 140ms);
+}
+@keyframes ab-row-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ab-switch-key { font-size: 15px; letter-spacing: 0.08em; color: var(--text-mute); }
+.ab-switch-label { font-size: 27px; }
+.ab-toggle {
+  width: 70px;
+  height: 34px;
+  border: 1.5px solid var(--rule);
+  position: relative;
+  display: block;
+}
+.ab-toggle-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background: var(--text-faint);
+}
+.ab-switch-row.is-on .ab-toggle { border-color: var(--accent); }
+.ab-switch-row.is-on .ab-toggle-knob {
+  left: auto;
+  right: 4px;
+  background: var(--accent);
+}
+.ab-switch-row.is-off .ab-toggle-knob {
+  background: var(--text);
+  animation: ab-knob-off 700ms var(--ease-quart) 250ms both;
+}
+@keyframes ab-knob-off {
+  from { transform: translateX(38px); }
+  to   { transform: translateX(0); }
+}
+.ab-switch-row.is-off .ab-switch-label { color: var(--text); }
+.ab-switch-state { font-size: 14px; letter-spacing: 0.14em; color: var(--text-faint); }
+.ab-switch-row.is-on .ab-switch-state { color: var(--accent); }
+.ab-switch-row.is-off .ab-switch-state { color: var(--text); }
+.ab-switch-foot {
+  margin-top: 26px;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: var(--text-mute);
+}
+
+/* 结果格 */
+.ab-result {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+.ab-result-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 110px;
+  gap: 30px;
+  align-items: center;
+}
+.ab-result-label { font-size: 16px; letter-spacing: 0.1em; color: var(--text-mute); }
+.ab-cells { display: flex; gap: 16px; }
+.ab-cell {
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--rule);
+  animation: ab-cell-in 480ms var(--ease-overshoot) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+@keyframes ab-cell-in {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.ab-cell.is-pass {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface-2);
+}
+.ab-cell.is-fail {
+  background: transparent;
+  border-color: var(--text-faint);
+  color: var(--text-faint);
+  position: relative;
+}
+.ab-cell.is-fail::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 50%;
+  border-top: 2px solid var(--text-faint);
+  transform: rotate(-8deg);
+  transform-origin: left;
+  animation: ab-fail 520ms var(--ease-expo) both;
+  animation-delay: calc(var(--i) * 90ms + 380ms);
+}
+@keyframes ab-fail {
+  from { transform: scaleX(0) rotate(-8deg); }
+  to   { transform: scaleX(1) rotate(-8deg); }
+}
+.ab-cell-mark { font-size: 38px; }
+.ab-result-val { font-size: 40px; color: var(--accent); text-align: right; }
+.ab-result-val--bad { color: var(--text); }
+.ab-result-arrow {
+  margin-left: 200px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--text-faint);
+}
+
+/* 失败模式 */
+.ab-note {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1400px;
+}
+.ab-note-k {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.ab-note-big {
+  margin-top: 32px;
+  font-size: 82px;
+  line-height: 1.35;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+}
+.ab-note-num { font-size: 96px; color: var(--accent); }
+.ab-note-op { font-size: 44px; color: var(--text-2); }
+.ab-note-tail {
+  margin-top: 38px;
+  font-size: 46px;
+  color: var(--text-2);
+}
+
+/* live */
+.ab-live {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1080px;
+}
+.ab-live-head {
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--text);
+}
+.ab-live-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 28px 0;
+  border-bottom: var(--rule-w) var(--rule-style) var(--rule);
+}
+.ab-live-k { font-size: 34px; }
+.ab-live-v { font-size: 130px; color: var(--accent); }
+.ab-live-v--bad { color: var(--text); }
+.ab-live-note {
+  margin-top: 24px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: var(--text-mute);
+}
+
+/* 对照 */
+.ab-control {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ab-control-head {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--text-faint);
+  padding-bottom: 14px;
+  border-bottom: var(--rule-w) var(--rule-style) var(--rule);
+}
+.ab-control-row {
+  display: grid;
+  grid-template-columns: 230px 90px 1fr;
+  gap: 26px;
+  align-items: baseline;
+  padding: 26px 0;
+  border-bottom: var(--rule-w) var(--rule-style) var(--rule);
+  opacity: 0.9;
+}
+.ab-control-k { font-size: 22px; }
+.ab-control-v { font-size: 22px; color: var(--accent); }
+.ab-control-note { font-size: 20px; color: var(--text-mute); }
+.ab-control-foot {
+  margin-top: 52px;
+  font-size: 46px;
+  line-height: 1.5;
+}
