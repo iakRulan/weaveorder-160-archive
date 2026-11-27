@@ -1,0 +1,269 @@
+{
+  "ctxCreateWall": 1792329412151,
+  "audio": [
+    {
+      "src": "http://localhost:5175/audio/coldopen/1.mp3",
+      "t": 964.6000000238419,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/coldopen/2.mp3",
+      "t": 3667,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/coldopen/3.mp3",
+      "t": 9745,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/coldopen/4.mp3",
+      "t": 14392.699999928474,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/coldopen/5.mp3",
+      "t": 19173.600000023842,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ledger/1.mp3",
+      "t": 30801.600000023842,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ledger/2.mp3",
+      "t": 36922.89999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ledger/3.mp3",
+      "t": 42597.299999952316,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ledger/4.mp3",
+      "t": 47758.5,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ledger/5.mp3",
+      "t": 53493.5,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ledger/6.mp3",
+      "t": 56960,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/1.mp3",
+      "t": 64649.10000002384,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/2.mp3",
+      "t": 67519,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/3.mp3",
+      "t": 71564.10000002384,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/4.mp3",
+      "t": 75436.19999992847,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/5.mp3",
+      "t": 80998.89999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/6.mp3",
+      "t": 88796.5,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/7.mp3",
+      "t": 94873.29999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/8.mp3",
+      "t": 100295.19999992847,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/architecture/9.mp3",
+      "t": 104726.5,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/1.mp3",
+      "t": 114705.29999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/2.mp3",
+      "t": 120677.39999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/3.mp3",
+      "t": 127821.19999992847,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/4.mp3",
+      "t": 131531.10000002384,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/5.mp3",
+      "t": 136296.10000002384,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/6.mp3",
+      "t": 142512.29999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/7.mp3",
+      "t": 149299.29999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/run/8.mp3",
+      "t": 154992.29999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/live-demo/1.mp3",
+      "t": 161600.69999992847,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/live-demo/2.mp3",
+      "t": 169300.39999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/live-demo/3.mp3",
+      "t": 178285.79999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/live-demo/4.mp3",
+      "t": 186901.39999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ablation/1.mp3",
+      "t": 195675.79999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ablation/2.mp3",
+      "t": 199183.5,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ablation/3.mp3",
+      "t": 206112.89999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ablation/4.mp3",
+      "t": 209433.89999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ablation/5.mp3",
+      "t": 214305.89999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ablation/6.mp3",
+      "t": 217870.79999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/ablation/7.mp3",
+      "t": 221265.19999992847,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/1.mp3",
+      "t": 233480.39999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/2.mp3",
+      "t": 237607.29999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/3.mp3",
+      "t": 243300.5,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/4.mp3",
+      "t": 250520.69999992847,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/5.mp3",
+      "t": 256543.79999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/6.mp3",
+      "t": 261422.79999995232,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/7.mp3",
+      "t": 266906.1999999285,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/8.mp3",
+      "t": 273373,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/second-scene/9.mp3",
+      "t": 280386.10000002384,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/close/1.mp3",
+      "t": 287216,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/close/2.mp3",
+      "t": 295560.89999997616,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/close/3.mp3",
+      "t": 301497.10000002384,
+      "origin": 1792329412266.7
+    },
+    {
+      "src": "http://localhost:5175/audio/close/4.mp3",
+      "t": 306916.2999999523,
+      "origin": 1792329412266.7
+    }
+  ],
+  "timeOrigin": 1792329412266.7,
+  "now": 315267.2999999523,
+  "cursor": "{\"chapter\":7,\"step\":3}",
+  "ctxCloseWall": 1792329727553
+}
